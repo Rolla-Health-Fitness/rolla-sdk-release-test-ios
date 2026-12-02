@@ -309,6 +309,7 @@ final class RollaEngineManager {
             "isModal": isModal,
             "showBackButton": showBackButton,
             "hideBottomNavigation": true,
+            "showAddButton": config.showAddButton,
             "showOptionsButton": config.showOptionsButton,
             "showGoalsSection": config.showGoalsSection
         ]

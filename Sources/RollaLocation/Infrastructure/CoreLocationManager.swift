@@ -192,5 +192,6 @@ private extension LocationData {
         self.course = location.course
         self.timestamp = location.timestamp
         self.isSegmentStart = false
+        self.isStationary = false
     }
 }

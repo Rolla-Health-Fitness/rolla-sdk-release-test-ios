@@ -118,6 +118,8 @@ public struct AHWorkoutRecord: Sendable {
     public let duration: Double // seconds (excludes pauses)
     public let totalDistance: Double? // meters
     public let totalCalories: Double? // kcal
+    public let elevationAscended: Double? // meters
+    public let elevationDescended: Double? // meters
     public let activities: [AHWorkoutActivity]
     
     public init(
@@ -129,6 +131,8 @@ public struct AHWorkoutRecord: Sendable {
         duration: Double,
         totalDistance: Double?,
         totalCalories: Double?,
+        elevationAscended: Double? = nil,
+        elevationDescended: Double? = nil,
         activities: [AHWorkoutActivity]
     ) {
         self.id = id
@@ -139,6 +143,8 @@ public struct AHWorkoutRecord: Sendable {
         self.duration = duration
         self.totalDistance = totalDistance
         self.totalCalories = totalCalories
+        self.elevationAscended = elevationAscended
+        self.elevationDescended = elevationDescended
         self.activities = activities
     }
 }

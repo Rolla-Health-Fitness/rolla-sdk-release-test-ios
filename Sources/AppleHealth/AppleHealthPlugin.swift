@@ -156,6 +156,35 @@ extension AppleHealthPlugin: AppleHealthHostApi {
             }
         }
     }
+
+    func queryChanges(
+        request: HealthChangesRequest,
+        completion: @escaping (Result<HealthChangesResponse, Error>) -> Void
+    ) {
+        Task {
+            do {
+                let anchor = request.anchor.flatMap { Data(base64Encoded: $0) }
+                let changes = try await manager.queryChanges(
+                    for: request.dataType.toNative(),
+                    since: anchor,
+                    limit: Int(request.limit)
+                )
+                completion(.success(HealthChangesResponse(
+                    anchor: changes.anchor?.base64EncodedString(),
+                    ranges: changes.ranges.map {
+                        HealthChangeRange(
+                            startTimestamp: Int64($0.start.timeIntervalSince1970 * 1000),
+                            endTimestamp: Int64($0.end.timeIntervalSince1970 * 1000)
+                        )
+                    },
+                    hasDeletions: changes.hasDeletions,
+                    hasMore: changes.hasMore
+                )))
+            } catch {
+                completion(.failure(error))
+            }
+        }
+    }
 }
 
 private extension AppleHealthDataType {
@@ -290,6 +319,8 @@ private extension AHWorkoutRecord {
             duration: duration,
             totalDistance: totalDistance,
             totalCalories: totalCalories,
+            elevationAscended: elevationAscended,
+            elevationDescended: elevationDescended,
             activities: activities.map { $0.toPigeon() }
         )
     }

@@ -61,8 +61,16 @@ private extension HealthKitWorkoutRepository {
             duration: workout.duration,
             totalDistance: workout.totalDistance?.doubleValue(for: .meter()),
             totalCalories: workout.totalEnergyBurned?.doubleValue(for: .kilocalorie()),
+            elevationAscended: metersMetadata(HKMetadataKeyElevationAscended, of: workout),
+            elevationDescended: metersMetadata(HKMetadataKeyElevationDescended, of: workout),
             activities: activities
         )
+    }
+
+    func metersMetadata(_ key: String, of workout: HKWorkout) -> Double? {
+        guard let quantity = workout.metadata?[key] as? HKQuantity,
+              quantity.is(compatibleWith: .meter()) else { return nil }
+        return quantity.doubleValue(for: .meter())
     }
     
     func buildActivities(for workout: HKWorkout) async throws -> [AHWorkoutActivity] {

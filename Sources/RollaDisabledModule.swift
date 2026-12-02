@@ -10,5 +10,6 @@ public enum RollaDisabledModule: String {
     case insights
     case leaderboards
     case nutrition
+    case referrals
     case weight
 }

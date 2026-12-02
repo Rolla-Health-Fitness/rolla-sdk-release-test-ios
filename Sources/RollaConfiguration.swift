@@ -23,6 +23,10 @@ public struct RollaConfiguration {
     /// connects run in an in-app auth session that returns to the app
     /// automatically. nil (default) opens them in the external browser.
     public let oauthCallbackScheme: String?
+    /// Show the add button in the SDK's bottom bar, which opens the quick
+    /// actions (start a workout, log a meal, ...). The SDK's tab menu is
+    /// always hidden for native hosts, so false leaves no bottom bar at all.
+    public let showAddButton: Bool
 
     public init(
         token: String,
@@ -37,7 +41,8 @@ public struct RollaConfiguration {
         branding: RollaBranding? = nil,
         showOptionsButton: Bool = true,
         showGoalsSection: Bool = false,
-        oauthCallbackScheme: String? = nil
+        oauthCallbackScheme: String? = nil,
+        showAddButton: Bool = true
     ) {
         self.token = token
         self.refreshToken = refreshToken
@@ -52,6 +57,7 @@ public struct RollaConfiguration {
         self.showOptionsButton = showOptionsButton
         self.showGoalsSection = showGoalsSection
         self.oauthCallbackScheme = oauthCallbackScheme
+        self.showAddButton = showAddButton
     }
 }
 

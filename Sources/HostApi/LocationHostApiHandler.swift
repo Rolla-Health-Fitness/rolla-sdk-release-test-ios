@@ -4,6 +4,7 @@ final class LocationHostApiHandler: @unchecked Sendable {
     private let flutterApi: RollaBandGpsApi
     private let dependencies: LocationDependencies
     private var streamingTask: Task<Void, Never>?
+    private let altitudeSource = WorkoutAltitudeSource()
     
     init(
         flutterApi: RollaBandGpsApi,
@@ -18,6 +19,9 @@ extension LocationHostApiHandler: LocationHostApi {
     func startLocationTracking(type: BandActivityType, completion: @escaping (Result<Void, any Error>) -> Void) {
 
         let completionResolver = CompletionResolver(completion)
+        // Queued here, in call order, rather than from the Task below: a stop
+        // that overtook a start would leave the altimeter running.
+        altitudeSource.start()
 
         Task {
             do {
@@ -32,6 +36,7 @@ extension LocationHostApiHandler: LocationHostApi {
                     completionResolver.resolve(.success(()))
                 }
             } catch {
+                altitudeSource.stop()
                 await MainActor.run {
                     completionResolver.resolve(.failure(error))
                 }
@@ -41,6 +46,7 @@ extension LocationHostApiHandler: LocationHostApi {
     
     func stopLocationTracking(completion: @escaping (Result<Void, Error>) -> Void) {
         let completionResolver = CompletionResolver(completion)
+        altitudeSource.stop()
         
         Task {
             await dependencies.locationTrackingUseCase.stopLocationTracking()
@@ -75,11 +81,22 @@ extension LocationHostApiHandler: LocationHostApi {
             do {
                 for await locationData in locationStream {
                     try Task.checkCancellation()
-                    
+
+                    if locationData.isStationary {
+                        let timestamp = Int64(locationData.timestamp.timeIntervalSince1970)
+                        await MainActor.run {
+                            flutterApi.onGpsStationary(timestamp: timestamp) { _ in }
+                        }
+                        continue
+                    }
+
                     let gpsData = GpsData(
                         latitude: locationData.coordinate.latitude,
                         longitude: locationData.coordinate.longitude,
-                        altitude: locationData.altitude,
+                        altitude: altitudeSource.altitude(
+                            gpsAltitude: locationData.altitude,
+                            verticalAccuracy: locationData.verticalAccuracy
+                        ),
                         timestamp: Int64(locationData.timestamp.timeIntervalSince1970),
                         isSegmentStart: locationData.isSegmentStart
                     )

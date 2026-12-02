@@ -793,6 +793,8 @@ struct WorkoutRecord: Hashable {
   var duration: Double
   var totalDistance: Double? = nil
   var totalCalories: Double? = nil
+  var elevationAscended: Double? = nil
+  var elevationDescended: Double? = nil
   var activities: [WorkoutActivity]
 
 
@@ -806,7 +808,9 @@ struct WorkoutRecord: Hashable {
     let duration = pigeonVar_list[5] as! Double
     let totalDistance: Double? = nilOrValue(pigeonVar_list[6])
     let totalCalories: Double? = nilOrValue(pigeonVar_list[7])
-    let activities = pigeonVar_list[8] as! [WorkoutActivity]
+    let elevationAscended: Double? = nilOrValue(pigeonVar_list[8])
+    let elevationDescended: Double? = nilOrValue(pigeonVar_list[9])
+    let activities = pigeonVar_list[10] as! [WorkoutActivity]
 
     return WorkoutRecord(
       id: id,
@@ -817,6 +821,8 @@ struct WorkoutRecord: Hashable {
       duration: duration,
       totalDistance: totalDistance,
       totalCalories: totalCalories,
+      elevationAscended: elevationAscended,
+      elevationDescended: elevationDescended,
       activities: activities
     )
   }
@@ -830,6 +836,8 @@ struct WorkoutRecord: Hashable {
       duration,
       totalDistance,
       totalCalories,
+      elevationAscended,
+      elevationDescended,
       activities,
     ]
   }
@@ -892,6 +900,111 @@ struct WorkoutQueryResponse: Hashable {
     ]
   }
   static func == (lhs: WorkoutQueryResponse, rhs: WorkoutQueryResponse) -> Bool {
+    return deepEqualsAppleHealthMessages(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashAppleHealthMessages(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Asks which samples of [dataType] were added or deleted since [anchor] (an
+/// opaque token from an earlier answer). Without an anchor, tracking starts
+/// now: the answer carries an anchor and no changes.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct HealthChangesRequest: Hashable {
+  var dataType: AppleHealthDataType
+  var anchor: String? = nil
+  var limit: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> HealthChangesRequest? {
+    let dataType = pigeonVar_list[0] as! AppleHealthDataType
+    let anchor: String? = nilOrValue(pigeonVar_list[1])
+    let limit = pigeonVar_list[2] as! Int64
+
+    return HealthChangesRequest(
+      dataType: dataType,
+      anchor: anchor,
+      limit: limit
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      dataType,
+      anchor,
+      limit,
+    ]
+  }
+  static func == (lhs: HealthChangesRequest, rhs: HealthChangesRequest) -> Bool {
+    return deepEqualsAppleHealthMessages(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashAppleHealthMessages(value: toList(), hasher: &hasher)
+  }
+}
+
+/// A time span holding added samples, in milliseconds UTC.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct HealthChangeRange: Hashable {
+  var startTimestamp: Int64
+  var endTimestamp: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> HealthChangeRange? {
+    let startTimestamp = pigeonVar_list[0] as! Int64
+    let endTimestamp = pigeonVar_list[1] as! Int64
+
+    return HealthChangeRange(
+      startTimestamp: startTimestamp,
+      endTimestamp: endTimestamp
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      startTimestamp,
+      endTimestamp,
+    ]
+  }
+  static func == (lhs: HealthChangeRange, rhs: HealthChangeRange) -> Bool {
+    return deepEqualsAppleHealthMessages(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashAppleHealthMessages(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct HealthChangesResponse: Hashable {
+  var anchor: String? = nil
+  var ranges: [HealthChangeRange]
+  var hasDeletions: Bool
+  var hasMore: Bool
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> HealthChangesResponse? {
+    let anchor: String? = nilOrValue(pigeonVar_list[0])
+    let ranges = pigeonVar_list[1] as! [HealthChangeRange]
+    let hasDeletions = pigeonVar_list[2] as! Bool
+    let hasMore = pigeonVar_list[3] as! Bool
+
+    return HealthChangesResponse(
+      anchor: anchor,
+      ranges: ranges,
+      hasDeletions: hasDeletions,
+      hasMore: hasMore
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      anchor,
+      ranges,
+      hasDeletions,
+      hasMore,
+    ]
+  }
+  static func == (lhs: HealthChangesResponse, rhs: HealthChangesResponse) -> Bool {
     return deepEqualsAppleHealthMessages(lhs.toList(), rhs.toList())  }
   func hash(into hasher: inout Hasher) {
     deepHashAppleHealthMessages(value: toList(), hasher: &hasher)
@@ -973,6 +1086,12 @@ private class AppleHealthMessagesPigeonCodecReader: FlutterStandardReader {
       return WorkoutQueryRequest.fromList(self.readValue() as! [Any?])
     case 152:
       return WorkoutQueryResponse.fromList(self.readValue() as! [Any?])
+    case 153:
+      return HealthChangesRequest.fromList(self.readValue() as! [Any?])
+    case 154:
+      return HealthChangeRange.fromList(self.readValue() as! [Any?])
+    case 155:
+      return HealthChangesResponse.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -1053,6 +1172,15 @@ private class AppleHealthMessagesPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? WorkoutQueryResponse {
       super.writeByte(152)
       super.writeValue(value.toList())
+    } else if let value = value as? HealthChangesRequest {
+      super.writeByte(153)
+      super.writeValue(value.toList())
+    } else if let value = value as? HealthChangeRange {
+      super.writeByte(154)
+      super.writeValue(value.toList())
+    } else if let value = value as? HealthChangesResponse {
+      super.writeByte(155)
+      super.writeValue(value.toList())
     } else {
       super.writeValue(value)
     }
@@ -1098,6 +1226,7 @@ protocol AppleHealthHostApi {
   /// Returns workout data with associated samples (HR, steps, calories, route, cycling data).
   /// Throws FlutterError on failure.
   func queryWorkouts(request: WorkoutQueryRequest, completion: @escaping (Result<WorkoutQueryResponse, Error>) -> Void)
+  func queryChanges(request: HealthChangesRequest, completion: @escaping (Result<HealthChangesResponse, Error>) -> Void)
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -1265,6 +1394,23 @@ class AppleHealthHostApiSetup {
       }
     } else {
       queryWorkoutsChannel.setMessageHandler(nil)
+    }
+    let queryChangesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.apple_health.AppleHealthHostApi.queryChanges\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      queryChangesChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let requestArg = args[0] as! HealthChangesRequest
+        api.queryChanges(request: requestArg) { result in
+          switch result {
+          case .success(let res):
+            reply(wrapResult(res))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      queryChangesChannel.setMessageHandler(nil)
     }
   }
 }

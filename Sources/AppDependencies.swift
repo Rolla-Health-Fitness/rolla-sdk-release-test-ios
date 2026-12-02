@@ -86,6 +86,10 @@ final class AppDependencies {
         GroupInstallationHandler()
     }()
 
+    lazy var cameraLensHandler: CameraLensHandler = {
+        CameraLensHandler()
+    }()
+
     lazy var phonePedometerHandler: PhonePedometerHandler = {
         PhonePedometerHandler(flutterApi: phonePedometerFlutterApi)
     }()
@@ -220,6 +224,11 @@ final class AppDependencies {
         GroupInstallationHostApiSetup.setUp(
             binaryMessenger: binaryMessenger,
             api: groupInstallationHandler
+        )
+
+        CameraLensHostApiSetup.setUp(
+            binaryMessenger: binaryMessenger,
+            api: cameraLensHandler
         )
 
         PhonePedometerHostApiSetup.setUp(

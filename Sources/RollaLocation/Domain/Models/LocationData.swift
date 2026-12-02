@@ -13,6 +13,11 @@ public struct LocationData: Sendable {
     /// a new route segment and must not be joined to the previous emit. Always
     /// `false` on raw fixes; not part of `==`, which compares the fix itself.
     public let isSegmentStart: Bool
+    /// Output annotation set by the processor on an accurate fix that confirms
+    /// the member is standing still. Such a fix is not a route point; it only
+    /// tells the app a stop is real. Always `false` on raw fixes; not part of
+    /// `==`.
+    public let isStationary: Bool
 
     public init(
         coordinate: Coordinate,
@@ -22,7 +27,8 @@ public struct LocationData: Sendable {
         speed: Double,
         course: Double,
         timestamp: Date,
-        isSegmentStart: Bool = false
+        isSegmentStart: Bool = false,
+        isStationary: Bool = false
     ) {
         self.coordinate = coordinate
         self.altitude = altitude
@@ -32,6 +38,16 @@ public struct LocationData: Sendable {
         self.course = course
         self.timestamp = timestamp
         self.isSegmentStart = isSegmentStart
+        self.isStationary = isStationary
+    }
+
+    /// This fix marked as proof of a stop.
+    var stationaryMarker: LocationData {
+        LocationData(
+            coordinate: coordinate, altitude: altitude, horizontalAccuracy: horizontalAccuracy,
+            verticalAccuracy: verticalAccuracy, speed: speed, course: course, timestamp: timestamp,
+            isStationary: true
+        )
     }
 }
 

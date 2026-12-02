@@ -177,4 +177,12 @@ public actor AppleHealthManager {
             to: endDate
         )
     }
+
+    /// The samples of [dataType] added or deleted since [anchor]; without one, tracking starts now.
+    public func queryChanges(for dataType: DataType, since anchor: Data?, limit: Int) async throws -> AHChanges {
+        guard Self.isHealthDataAvailable else {
+            throw AppleHealthError.notAvailable
+        }
+        return try await HealthChangeQuery(healthStore: healthStore).changes(for: dataType, since: anchor, limit: limit)
+    }
 }

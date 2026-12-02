@@ -578,7 +578,9 @@ actor DefaultLocationDataProcessor: LocationDataProcessing {
         // Stationary (or settling): suppress. First entry freezes stop-entry anchor.
         if isStationaryLike {
             handleStationarySuppression(locationData, isStationary: isStationary)
-            return nil
+            // A confirmed stop adds nothing to the route, but it is the app's
+            // only proof of standing still: silence may just be a lost signal.
+            return isStationary ? locationData.stationaryMarker : nil
         }
 
         return emitIfAboveThreshold(locationData)
@@ -637,7 +639,7 @@ actor DefaultLocationDataProcessor: LocationDataProcessing {
             consecutiveWalkingFixes = 0
             lastAcceptedTimestamp = locationData.timestamp.timeIntervalSince1970
             suppress(locationData, reason: "pending_exit_reentered", level: .info, msg: "Pending cleared — stationary re-entered")
-            return nil
+            return isStationary ? locationData.stationaryMarker : nil
         }
 
         let age = Date().timeIntervalSince(pendingAt)

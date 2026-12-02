@@ -339,7 +339,10 @@ struct UserData: Hashable {
 struct GpsData: Hashable {
   var latitude: Double
   var longitude: Double
-  var altitude: Double
+  /// Metres above sea level, from the barometer where the device has one
+  /// (anchored to GPS), else from GPS. Null when the fix carries no altitude
+  /// accurate enough to count a climb from.
+  var altitude: Double? = nil
   var timestamp: Int64
   /// True when the native pipeline lost track continuity before this point
   /// (e.g. a dropped vehicle segment) — the route must start a new segment
@@ -351,7 +354,7 @@ struct GpsData: Hashable {
   static func fromList(_ pigeonVar_list: [Any?]) -> GpsData? {
     let latitude = pigeonVar_list[0] as! Double
     let longitude = pigeonVar_list[1] as! Double
-    let altitude = pigeonVar_list[2] as! Double
+    let altitude: Double? = nilOrValue(pigeonVar_list[2])
     let timestamp = pigeonVar_list[3] as! Int64
     let isSegmentStart = pigeonVar_list[4] as! Bool
 
@@ -715,6 +718,48 @@ struct RollaBandMotionSyncResponse: Hashable {
   }
 }
 
+/// The back camera the meal camera opens, and where its physical lenses sit on
+/// that camera's zoom scale.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct CameraLensLayout: Hashable {
+  /// The name to open the camera by: the plugin's camera description name.
+  var cameraName: String
+  /// The camera zoom factor at which each physical lens takes over, widest
+  /// first. The first is 1, the widest lens unzoomed; a camera with one lens
+  /// has that entry only.
+  var lensZoomFactors: [Double]
+  /// Turns a camera zoom factor into the zoom shown to the user, where the
+  /// main wide lens reads 1x (0.5 when the widest lens is an ultra-wide).
+  var displayZoomFactorMultiplier: Double
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> CameraLensLayout? {
+    let cameraName = pigeonVar_list[0] as! String
+    let lensZoomFactors = pigeonVar_list[1] as! [Double]
+    let displayZoomFactorMultiplier = pigeonVar_list[2] as! Double
+
+    return CameraLensLayout(
+      cameraName: cameraName,
+      lensZoomFactors: lensZoomFactors,
+      displayZoomFactorMultiplier: displayZoomFactorMultiplier
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      cameraName,
+      lensZoomFactors,
+      displayZoomFactorMultiplier,
+    ]
+  }
+  static func == (lhs: CameraLensLayout, rhs: CameraLensLayout) -> Bool {
+    return deepEqualsMessages(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashMessages(value: toList(), hasher: &hasher)
+  }
+}
+
 private class MessagesPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
@@ -798,6 +843,8 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
       return RollaBandMotionPoint.fromList(self.readValue() as! [Any?])
     case 150:
       return RollaBandMotionSyncResponse.fromList(self.readValue() as! [Any?])
+    case 151:
+      return CameraLensLayout.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -871,6 +918,9 @@ private class MessagesPigeonCodecWriter: FlutterStandardWriter {
       super.writeValue(value.toList())
     } else if let value = value as? RollaBandMotionSyncResponse {
       super.writeByte(150)
+      super.writeValue(value.toList())
+    } else if let value = value as? CameraLensLayout {
+      super.writeByte(151)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -1851,6 +1901,14 @@ protocol RollaBandGpsApiProtocol {
   /// [data] - [GpsData]
   ///
   func onGpsDataReceived(data dataArg: GpsData, completion: @escaping (Result<Void, PigeonError>) -> Void)
+  /// Called for every accurate fix that confirms the member is standing still.
+  /// Such a fix is not sent as [GpsData]: it adds nothing to the route, but it
+  /// is the only proof of a stop, since a silent GPS stream may just be a lost
+  /// signal.
+  ///
+  /// [timestamp] - the fix time in seconds since the epoch, as in [GpsData]
+  ///
+  func onGpsStationary(timestamp timestampArg: Int64, completion: @escaping (Result<Void, PigeonError>) -> Void)
 }
 class RollaBandGpsApi: RollaBandGpsApiProtocol {
   private let binaryMessenger: FlutterBinaryMessenger
@@ -1870,6 +1928,31 @@ class RollaBandGpsApi: RollaBandGpsApiProtocol {
     let channelName: String = "dev.flutter.pigeon.rolla_sdk.RollaBandGpsApi.onGpsDataReceived\(messageChannelSuffix)"
     let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
     channel.sendMessage([dataArg] as [Any?]) { response in
+      guard let listResponse = response as? [Any?] else {
+        completion(.failure(createConnectionError(withChannelName: channelName)))
+        return
+      }
+      if listResponse.count > 1 {
+        let code: String = listResponse[0] as! String
+        let message: String? = nilOrValue(listResponse[1])
+        let details: String? = nilOrValue(listResponse[2])
+        completion(.failure(PigeonError(code: code, message: message, details: details)))
+      } else {
+        completion(.success(()))
+      }
+    }
+  }
+  /// Called for every accurate fix that confirms the member is standing still.
+  /// Such a fix is not sent as [GpsData]: it adds nothing to the route, but it
+  /// is the only proof of a stop, since a silent GPS stream may just be a lost
+  /// signal.
+  ///
+  /// [timestamp] - the fix time in seconds since the epoch, as in [GpsData]
+  ///
+  func onGpsStationary(timestamp timestampArg: Int64, completion: @escaping (Result<Void, PigeonError>) -> Void) {
+    let channelName: String = "dev.flutter.pigeon.rolla_sdk.RollaBandGpsApi.onGpsStationary\(messageChannelSuffix)"
+    let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+    channel.sendMessage([timestampArg] as [Any?]) { response in
       guard let listResponse = response as? [Any?] else {
         completion(.failure(createConnectionError(withChannelName: channelName)))
         return
@@ -2706,6 +2789,40 @@ class GroupInstallationHostApiSetup {
       }
     } else {
       installationMarkerChannel.setMessageHandler(nil)
+    }
+  }
+}
+/// API for Flutter to ask iOS which back camera spans every physical lens.
+///
+/// iOS only. The camera plugin lists each lens as its own camera with no zoom
+/// relationship between them; the multi-lens virtual camera this returns
+/// switches lenses itself as the zoom factor crosses each one.
+///
+/// Generated protocol from Pigeon that represents a handler of messages from Flutter.
+protocol CameraLensHostApi {
+  /// The back camera with the most lenses, or null when there is no back camera.
+  func backCameraLensLayout() throws -> CameraLensLayout?
+}
+
+/// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
+class CameraLensHostApiSetup {
+  static var codec: FlutterStandardMessageCodec { MessagesPigeonCodec.shared }
+  /// Sets up an instance of `CameraLensHostApi` to handle messages through the `binaryMessenger`.
+  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: CameraLensHostApi?, messageChannelSuffix: String = "") {
+    let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+    /// The back camera with the most lenses, or null when there is no back camera.
+    let backCameraLensLayoutChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rolla_sdk.CameraLensHostApi.backCameraLensLayout\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      backCameraLensLayoutChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.backCameraLensLayout()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      backCameraLensLayoutChannel.setMessageHandler(nil)
     }
   }
 }
