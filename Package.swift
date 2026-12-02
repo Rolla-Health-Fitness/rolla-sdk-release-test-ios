@@ -37,204 +37,204 @@ let package = Package(
         // Flutter module (Dart code compiled to native)
         .binaryTarget(
             name: "App",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/App.xcframework.zip",
-            checksum: "6d87128415f3a3efea62b7bf9f940ad90c260108f1176deca5a1d51e299d2bd1"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/App.xcframework.zip",
+            checksum: "22d2ac8b55b972b90635bc85737dd12aa9a8ed77ce7b4de0b42cfe0186d2ea28"
         ),
 
         // Flutter engine runtime
         .binaryTarget(
             name: "Flutter",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/Flutter.xcframework.zip",
-            checksum: "a0339acbc908896029e3111bd5f25bd8949f63678c831e7300bb041941972684"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/Flutter.xcframework.zip",
+            checksum: "d25eb3925e5dc3f763d1c6008e2ed24d1e5d8ed5227167ca179a1b880fe4683b"
         )
 ,
         // Flutter plugin: camera_avfoundation
         .binaryTarget(
             name: "camera_avfoundation",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/camera_avfoundation.xcframework.zip",
-            checksum: "4aeb52533c2dfe7dbdb01896312b6ae934a58c3a400d15c4f82c3f6b317d6a09"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/camera_avfoundation.xcframework.zip",
+            checksum: "f506cbb6ebacd9875dcfdfcdee8932ded0bba130d161ba4513fdfd09fe2daecb"
         )
 ,
         // Flutter plugin: connectivity_plus
         .binaryTarget(
             name: "connectivity_plus",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/connectivity_plus.xcframework.zip",
-            checksum: "4644dc9b3c350ef85542c8ca403dc95c84e636aa8fa5d4ef12f5087b770b4ae7"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/connectivity_plus.xcframework.zip",
+            checksum: "bd63ca725ea64fa3101a206efd8f97209cd987870909650b2a3c88941b3d58d4"
         )
 ,
         // Flutter plugin: device_info_plus
         .binaryTarget(
             name: "device_info_plus",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/device_info_plus.xcframework.zip",
-            checksum: "8faa0a2a6ccb149728a0633b5cbe9afdb3965807aba1abc97fe28537deebf6c9"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/device_info_plus.xcframework.zip",
+            checksum: "b1f490a0dcf1a10c888f4e07c6e13ffc8af7baa3f87d7373753550a8ba80ec26"
         )
 ,
         // Flutter plugin: flutter_blue_plus_darwin
         .binaryTarget(
             name: "flutter_blue_plus_darwin",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/flutter_blue_plus_darwin.xcframework.zip",
-            checksum: "d4dc01788b1e0165b6c52a5ee9de77ef010ce25d677edeb117a0641fbc34fda4"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/flutter_blue_plus_darwin.xcframework.zip",
+            checksum: "2d5139db0bab27b759a0dfe59c4dc173df036539c9e395e2150942f075d9efd4"
         )
 ,
         // Flutter plugin: flutter_local_notifications
         .binaryTarget(
             name: "flutter_local_notifications",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/flutter_local_notifications.xcframework.zip",
-            checksum: "c71224d689f91147d40b964d647168c2cd68b21ca831c10f02d871f823db034d"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/flutter_local_notifications.xcframework.zip",
+            checksum: "4a4f6a2be89abd0b87e8e76cc220770b21543516461508c78094196e8d294bf5"
         )
 ,
         // Flutter plugin: flutter_native_timezone_latest
         .binaryTarget(
             name: "flutter_native_timezone_latest",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/flutter_native_timezone_latest.xcframework.zip",
-            checksum: "2a4f71e8c5ed9adc5f989163d75c1198ae9df7eaf054e4c7548a0e5fc78cc5fc"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/flutter_native_timezone_latest.xcframework.zip",
+            checksum: "83846718be638a2a74ef4716e4ef366553f60c79d5d0986d38cd8d0610fd9836"
         )
 ,
         // Flutter plugin: flutter_secure_storage
         .binaryTarget(
             name: "flutter_secure_storage",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/flutter_secure_storage.xcframework.zip",
-            checksum: "95546b8f6c96aea75184217951c76ddc33399d988f96888a3404ee69901bb651"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/flutter_secure_storage.xcframework.zip",
+            checksum: "9f4fde0c77d7a4deed8870e5922c5200e56b0c530f21f019272068f63d04319c"
         )
 ,
         // Flutter plugin: flutter_web_auth_2
         .binaryTarget(
             name: "flutter_web_auth_2",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/flutter_web_auth_2.xcframework.zip",
-            checksum: "d3e4e31372a0a3d754d86d584bbcdc2697979b8ecd1fd99e4aa5b87235badd37"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/flutter_web_auth_2.xcframework.zip",
+            checksum: "64e5cbdf0358f9fdb275328410ba5b6374ac72453e352e4937427f8b32059430"
         )
 ,
         // Flutter plugin: geolocator_apple
         .binaryTarget(
             name: "geolocator_apple",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/geolocator_apple.xcframework.zip",
-            checksum: "6354de3728d3bb18d2fe3c4600ae82b1c475148aaadfdf429a558db78ec2b1ec"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/geolocator_apple.xcframework.zip",
+            checksum: "f8727a365b35fd17f7f38329403faa2f3ccc622be3eed9f5116288a7cd8645e1"
         )
 ,
         // Flutter plugin: health
         .binaryTarget(
             name: "health",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/health.xcframework.zip",
-            checksum: "c8935409b83dd92f6e93954cbc2673ec251ca5d5237ed22309d3e165fa159122"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/health.xcframework.zip",
+            checksum: "2180a91f69042644aac4df489a8dd71ba25709807d0c2bff147c5c0d15a6f271"
         )
 ,
         // Flutter plugin: image_picker_ios
         .binaryTarget(
             name: "image_picker_ios",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/image_picker_ios.xcframework.zip",
-            checksum: "c60e713c82ce98318300a7ef8f1f0515051d4174b32c4edf2e1a2f3a02dc3a8d"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/image_picker_ios.xcframework.zip",
+            checksum: "0924b32d9281ae61bf411772960de6729f59e1f7f35301e7e249185d9e7d0b8e"
         )
 ,
         // Flutter plugin: mapbox_maps_flutter
         .binaryTarget(
             name: "mapbox_maps_flutter",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/mapbox_maps_flutter.xcframework.zip",
-            checksum: "d34dbe795fc7c74c67bf24cc62cba9b172ce6092d9a7320a21bf7ef99eaee33e"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/mapbox_maps_flutter.xcframework.zip",
+            checksum: "cdffaa80b7e72e54e01dd7e1435837aaeafb678249dadccb3e90aef4ae23861f"
         )
 ,
         // Flutter plugin: MapboxCommon
         .binaryTarget(
             name: "MapboxCommon",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/MapboxCommon.xcframework.zip",
-            checksum: "636afc94173698a56cf3efe024df37afab53737e20b84b489fa5fe43afdb2a55"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/MapboxCommon.xcframework.zip",
+            checksum: "39067f284922c5c8af52ab0d3dd8e5431d3ce0d118d6d6cafd33e9c232b0cd64"
         )
 ,
         // Flutter plugin: MapboxCoreMaps
         .binaryTarget(
             name: "MapboxCoreMaps",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/MapboxCoreMaps.xcframework.zip",
-            checksum: "774c113d16de7248a93280d08cb0d84fce7f57ec2f2b79f04a507584a828e715"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/MapboxCoreMaps.xcframework.zip",
+            checksum: "2ab203451b1ab5d83fec0bd822c293fa92cb777f584464be35af4dac66d725f8"
         )
 ,
         // Flutter plugin: MapboxMaps
         .binaryTarget(
             name: "MapboxMaps",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/MapboxMaps.xcframework.zip",
-            checksum: "ddce3034c02c39e44d0ce152089d218a9b1cc47f7b9ffd028fb379776ba39817"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/MapboxMaps.xcframework.zip",
+            checksum: "bea15698303337a3e8e09cf8f8f13b38bd9c82541b6756a1cfc664e73724b8d8"
         )
 ,
         // Flutter plugin: NordicDFU
         .binaryTarget(
             name: "NordicDFU",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/NordicDFU.xcframework.zip",
-            checksum: "38eabdc1b685a57e0527eb57f2e9723b343e255ca2fbd1e7db762e9dcc758512"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/NordicDFU.xcframework.zip",
+            checksum: "71e84d347f7c1eba35a96c756e07f09b4d4c244121d9854337691d136780ba43"
         )
 ,
         // Flutter plugin: package_info_plus
         .binaryTarget(
             name: "package_info_plus",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/package_info_plus.xcframework.zip",
-            checksum: "2e34e9f059cbe34a1e9c71d134fab8373e99e70b2557cdee3724c04a1c1fb96d"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/package_info_plus.xcframework.zip",
+            checksum: "52d8e8451b139e682dce64ade5d553344e6b2f1b1b4b4094cf49734fe0ea8dcf"
         )
 ,
         // Flutter plugin: path_provider_foundation
         .binaryTarget(
             name: "path_provider_foundation",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/path_provider_foundation.xcframework.zip",
-            checksum: "da93aa80928b6378aff7761c6bdce1597c6847f362c8074e6e6fdfc5d77e7fb2"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/path_provider_foundation.xcframework.zip",
+            checksum: "78d2d1fb304f1dff2242f1a98a7582318f30810e2cab88294e134a9c97343c86"
         )
 ,
         // Flutter plugin: permission_handler_apple
         .binaryTarget(
             name: "permission_handler_apple",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/permission_handler_apple.xcframework.zip",
-            checksum: "0956e54b74b6717c7c83414d5fdf49be83b8f9d65dc61adf1f205c6b97b5f2f7"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/permission_handler_apple.xcframework.zip",
+            checksum: "f558c02e910343816f51a867dc7caa0b6e030d383f901df4035b3b4c011009f1"
         )
 ,
         // Flutter plugin: share_plus
         .binaryTarget(
             name: "share_plus",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/share_plus.xcframework.zip",
-            checksum: "c0ef9e67d9e41178b7a5f164e7d274ced5e9694d61820005b692cbf7758de86b"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/share_plus.xcframework.zip",
+            checksum: "eab7e453a9dcebe3e8316cb7b7c2c9ded7ef67971d2bb515827ab0e9a3adadf5"
         )
 ,
         // Flutter plugin: shared_preferences_foundation
         .binaryTarget(
             name: "shared_preferences_foundation",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/shared_preferences_foundation.xcframework.zip",
-            checksum: "8291edf06549b3c165e27f3b12c74c098519a3cdaed9d7d5596f41afa3e15403"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/shared_preferences_foundation.xcframework.zip",
+            checksum: "f998e25f1393980476b2bfb2194fc9acb04beed362bddb02fdeb3f618c5b87e9"
         )
 ,
         // Flutter plugin: sqflite_darwin
         .binaryTarget(
             name: "sqflite_darwin",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/sqflite_darwin.xcframework.zip",
-            checksum: "9a30dd7530bd9bb1925bfed69925cdb378017c99ff5bd9dfca36e847d1dc7056"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/sqflite_darwin.xcframework.zip",
+            checksum: "4836438c76a17aa3dbd4c0dd33c29a295deb28a4d5190fb6f63915978ec54d6d"
         )
 ,
         // Flutter plugin: Turf
         .binaryTarget(
             name: "Turf",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/Turf.xcframework.zip",
-            checksum: "0182cece8fc12369aab9923e5455147d01d74a67889b7012c83ac1bb6cb4d3c4"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/Turf.xcframework.zip",
+            checksum: "f6fcb22a90e5e761568e1b1a762eca861f25d4fa2daebc7fb688c741aaf9b53f"
         )
 ,
         // Flutter plugin: url_launcher_ios
         .binaryTarget(
             name: "url_launcher_ios",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/url_launcher_ios.xcframework.zip",
-            checksum: "e980f98517cf0242ed45cbeab5d7c04e1472f58679845956a90b8c6cd589e2f6"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/url_launcher_ios.xcframework.zip",
+            checksum: "58f559bdb67f33d304018c77e60e61783a91fa4629251991ac0e31ac315be591"
         )
 ,
         // Flutter plugin: video_player_avfoundation
         .binaryTarget(
             name: "video_player_avfoundation",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/video_player_avfoundation.xcframework.zip",
-            checksum: "4f46cfa24148235564ce0aa8991cc4f7e87cc3033bb5be60deaf2cb7f749f8ab"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/video_player_avfoundation.xcframework.zip",
+            checksum: "a343623bbba929fe6177d5c8637e2b0287e6d815b2f290c0752d474eb7d44292"
         )
 ,
         // Flutter plugin: wakelock_plus
         .binaryTarget(
             name: "wakelock_plus",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/wakelock_plus.xcframework.zip",
-            checksum: "e2ec2dc231fce571f5f728832b3e4d6de213c6c0627e93fc9730115527b45f8d"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/wakelock_plus.xcframework.zip",
+            checksum: "52604ed6c29738c48b9221c8b1ce87e95408bf071a6b709ce0f7192738264ffa"
         )
 ,
         // Flutter plugin: ZIPFoundation
         .binaryTarget(
             name: "ZIPFoundation",
-            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.376/ZIPFoundation.xcframework.zip",
-            checksum: "d1f335a4e10ba7e27944f8688ceefb1b51adefbee4c07919b629bcfa11211ef7"
+            url: "https://github.com/Rolla-Health-Fitness/rolla-sdk-release-test-ios/releases/download/0.2.2-test.377/ZIPFoundation.xcframework.zip",
+            checksum: "411714f5b545723a4e93ca8ac49b8c83defe3b87fd91b6dacf7dc398ae01c7ec"
         )
     ]
 )
