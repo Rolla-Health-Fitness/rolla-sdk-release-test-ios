@@ -551,13 +551,17 @@ final class RollaEngineManager {
     /// Must only be invoked after `initialize` has been dispatched on the
     /// channel: the Dart side queues the navigation until its home widget
     /// settles, but only once the SDK entry point exists.
-    func openScreen(_ screen: RollaScreen, completion: @escaping (RollaOpenScreenStatus) -> Void) {
+    ///
+    /// `arguments` is the channel's `openScreen` map: `screen` names a
+    /// ``RollaScreen`` or an entry point with an argument (`activityReview`,
+    /// `metricDetail`, `scoreDetail`), see ``RollaOpenTarget``.
+    func openScreen(_ arguments: [String: Any], completion: @escaping (RollaOpenScreenStatus) -> Void) {
         guard let channel = methodChannel else {
             completion(.unknownError)
             return
         }
 
-        channel.invokeMethod("openScreen", arguments: ["screen": screen.rawValue]) { response in
+        channel.invokeMethod("openScreen", arguments: arguments) { response in
             // `from` owns every mapping, error responses included.
             DispatchQueue.main.async {
                 completion(RollaOpenScreenStatus.from(response))

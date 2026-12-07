@@ -20,6 +20,12 @@ public enum RollaOpenScreenStatus: String {
     /// A newer `openScreen` request replaced this one — only the latest
     /// request is honored.
     case superseded
+    /// The workout asked for by
+    /// ``Rolla/openActivityReview(activityId:from:transition:completion:)`` is
+    /// not the user's, or could not be loaded: it is not on the device and the
+    /// backend did not return it (it does not exist, belongs to someone else,
+    /// or the device is offline). Nothing was opened.
+    case notFound
     /// The request could not be delivered or its response could not be read.
     case unknownError
 

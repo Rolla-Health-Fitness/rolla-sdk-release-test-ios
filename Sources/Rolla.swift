@@ -318,6 +318,82 @@ public final class Rolla {
         transition: RollaTransition = .default,
         completion: @escaping (RollaOpenScreenStatus) -> Void
     ) {
+        open(RollaOpenTarget.screen(screen), from: viewController, transition: transition, completion: completion)
+    }
+
+    /// Open the review of one workout, presenting the SDK UI first when
+    /// needed, exactly as ``openScreen(_:from:transition:completion:)`` does.
+    /// The review is the root of the SDK UI: back returns the user to your app.
+    ///
+    /// The workout is looked up first, on the device and else on the backend.
+    /// One that is not the user's, or cannot be loaded (offline and not on the
+    /// device), resolves to ``RollaOpenScreenStatus/notFound`` and nothing is
+    /// shown on a warm engine. Every other outcome is as for `openScreen`.
+    ///
+    /// - Parameters:
+    ///   - activityId: The workout's backend id, as the Rolla API returns it.
+    ///   - viewController: The view controller to present the SDK UI from.
+    ///   - transition: The presentation animation. Ignored when already on screen.
+    ///   - completion: Delivers the ``RollaOpenScreenStatus``.
+    public func openActivityReview(
+        activityId: String,
+        from viewController: UIViewController,
+        transition: RollaTransition = .default,
+        completion: @escaping (RollaOpenScreenStatus) -> Void
+    ) {
+        open(RollaOpenTarget.activityReview(activityId), from: viewController, transition: transition, completion: completion)
+    }
+
+    /// Open the detail page of a health metric on `range`, presenting the SDK
+    /// UI first when needed, exactly as
+    /// ``openScreen(_:from:transition:completion:)`` does. The page is the root
+    /// of the SDK UI: back returns the user to your app.
+    ///
+    /// - Parameters:
+    ///   - metric: The metric to show.
+    ///   - range: The period the page opens on; the user can switch it.
+    ///   - viewController: The view controller to present the SDK UI from.
+    ///   - transition: The presentation animation. Ignored when already on screen.
+    ///   - completion: Delivers the ``RollaOpenScreenStatus``.
+    public func openMetricDetail(
+        _ metric: RollaMetric,
+        range: RollaDetailRange = .day,
+        from viewController: UIViewController,
+        transition: RollaTransition = .default,
+        completion: @escaping (RollaOpenScreenStatus) -> Void
+    ) {
+        open(RollaOpenTarget.metricDetail(metric, range: range), from: viewController, transition: transition, completion: completion)
+    }
+
+    /// Open the detail page of a score on `range`, presenting the SDK UI first
+    /// when needed, exactly as ``openScreen(_:from:transition:completion:)``
+    /// does. The page is the root of the SDK UI: back returns the user to your
+    /// app.
+    ///
+    /// - Parameters:
+    ///   - score: The score to show.
+    ///   - range: The period the page opens on; the user can switch it.
+    ///   - viewController: The view controller to present the SDK UI from.
+    ///   - transition: The presentation animation. Ignored when already on screen.
+    ///   - completion: Delivers the ``RollaOpenScreenStatus``.
+    public func openScoreDetail(
+        _ score: RollaScore,
+        range: RollaDetailRange = .day,
+        from viewController: UIViewController,
+        transition: RollaTransition = .default,
+        completion: @escaping (RollaOpenScreenStatus) -> Void
+    ) {
+        open(RollaOpenTarget.scoreDetail(score, range: range), from: viewController, transition: transition, completion: completion)
+    }
+
+    /// Shared body of the open entry points: `target` is the channel's
+    /// `openScreen` argument map.
+    private func open(
+        _ target: [String: Any],
+        from viewController: UIViewController,
+        transition: RollaTransition,
+        completion: @escaping (RollaOpenScreenStatus) -> Void
+    ) {
         DispatchQueue.main.async {
             // SDK UI already on screen: navigate in place, keeping whichever
             // instance presented it in charge of the presentation callbacks —
@@ -325,7 +401,7 @@ public final class Rolla {
             // channel `initialize` in the same main-queue turn that sets
             // isPresenting, so the invoke below is sequenced behind it.
             if self.engineManager.isPresenting {
-                self.engineManager.openScreen(screen, completion: completion)
+                self.engineManager.openScreen(target, completion: completion)
                 return
             }
 
@@ -342,7 +418,7 @@ public final class Rolla {
             // transition — and a request that doesn't resolve as `.opened`
             // (e.g. screenDisabled) never flashes the SDK UI open.
             if self.engineManager.engine != nil {
-                self.openScreenOnWarmEngine(screen, from: viewController, transition: transition, completion: completion)
+                self.openScreenOnWarmEngine(target, from: viewController, transition: transition, completion: completion)
                 return
             }
 
@@ -369,7 +445,7 @@ public final class Rolla {
                     // Invoked only now, after configure's `initialize` has
                     // been dispatched AND answered — the Dart side queues the
                     // navigation until its home widget settles.
-                    self.engineManager.openScreen(screen, completion: completion)
+                    self.engineManager.openScreen(target, completion: completion)
 
                 case .failure(let error):
                     self.cleanup()
@@ -392,7 +468,7 @@ public final class Rolla {
     /// navigation resolved as ``RollaOpenScreenStatus/opened`` — any other
     /// status completes without the SDK UI ever appearing.
     private func openScreenOnWarmEngine(
-        _ screen: RollaScreen,
+        _ target: [String: Any],
         from viewController: UIViewController,
         transition: RollaTransition,
         completion: @escaping (RollaOpenScreenStatus) -> Void
@@ -426,7 +502,7 @@ public final class Rolla {
             case .success:
                 // Sequenced behind configure's `initialize` — the Dart side
                 // queues the navigation until its home widget settles.
-                self.engineManager.openScreen(screen) { status in
+                self.engineManager.openScreen(target) { status in
                     guard status == .opened else {
                         self.engineManager.releasePresentation()
                         completion(status)
