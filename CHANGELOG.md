@@ -16,6 +16,10 @@
 
 - **[breaking] `RollaOpenScreenStatus` gains `notFound` on all three platforms (`.notFound` in Swift, `NOT_FOUND` in Kotlin).** A Dart `switch`, Kotlin `when` or Swift `switch` that covers every case needs one for it. Only the new workout review entry point answers it.
 
+- **[breaking] `RollaScreen` gains `activities` on all three platforms (`.activities` in Swift, `ACTIVITIES` in Kotlin).** A `switch` or `when` that covers every case needs one for it.
+
+- **[feature] `openScreen(RollaScreen.activities)` opens the Activities tab, and Home shows an Activities row while the bottom navigation is hidden.** Until now a host that hid the bottom navigation, or wanted to open Activities from its own menu, had no way into it.
+
 - **[feature] Hosts can open a workout's review, a health metric's detail page or a score's detail page directly.** `openActivityReview` takes the workout's backend id as the Rolla API returns it; a workout that is not the member's, or cannot be loaded, answers `notFound` and opens nothing. `openMetricDetail` takes a `RollaMetric` (steps, active calories, Active Points, move hours, sleep, resting heart rate, HRV) and `openScoreDetail` a `RollaScore` (Health, Activity, Readiness, steps, move hours, Active Points, sleep, resting heart rate, HRV), each with an optional `RollaDetailRange` (today, 7 days, 30 days, 1 year) the page opens on. They work as `openScreen` does: Flutter `RollaSDK`, and `Rolla` on iOS and Android, which present the SDK UI first when needed; the page is the root of the SDK UI and back returns to the host app.
 
 ---
