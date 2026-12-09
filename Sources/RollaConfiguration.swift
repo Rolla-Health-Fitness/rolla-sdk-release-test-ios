@@ -27,6 +27,13 @@ public struct RollaConfiguration {
     /// actions (start a workout, log a meal, ...). The SDK's tab menu is
     /// always hidden for native hosts, so false leaves no bottom bar at all.
     public let showAddButton: Bool
+    /// Show the SDK's own data-source screens: the Connections page, the
+    /// data-source picker and gate, and the historical import offer. Set false
+    /// when your app connects sources and offers the import itself through
+    /// ``Rolla/connectDataSource(_:setAsPrimary:completion:)`` and
+    /// ``Rolla/startHistoricalImport(_:completion:)``. Rolla band pairing is
+    /// not affected.
+    public let showDataSourceScreens: Bool
 
     public init(
         token: String,
@@ -42,7 +49,8 @@ public struct RollaConfiguration {
         showOptionsButton: Bool = true,
         showGoalsSection: Bool = false,
         oauthCallbackScheme: String? = nil,
-        showAddButton: Bool = true
+        showAddButton: Bool = true,
+        showDataSourceScreens: Bool = true
     ) {
         self.token = token
         self.refreshToken = refreshToken
@@ -58,6 +66,7 @@ public struct RollaConfiguration {
         self.showGoalsSection = showGoalsSection
         self.oauthCallbackScheme = oauthCallbackScheme
         self.showAddButton = showAddButton
+        self.showDataSourceScreens = showDataSourceScreens
     }
 }
 

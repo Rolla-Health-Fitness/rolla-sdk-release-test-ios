@@ -291,6 +291,144 @@ public final class Rolla {
         }
     }
 
+    // MARK: - Data sources
+
+    /// Read the member's external data sources (Garmin, Oura, Apple Health),
+    /// which one is primary, and where each one's historical import stands.
+    ///
+    /// Use it to build your own connections screen together with
+    /// ``connectDataSource(_:setAsPrimary:completion:)`` and
+    /// `RollaConfiguration.showDataSourceScreens` set to false. The engine
+    /// starts on first use; no UI is shown.
+    ///
+    /// - Parameter completion: Delivers the status on the main thread. A read
+    ///   the backend refused is a `.success` carrying
+    ///   ``RollaDataSourcesStatus/error``; `.failure` means the engine did not start.
+    public func getDataSources(completion: @escaping (Result<RollaDataSourcesStatus, RollaError>) -> Void) {
+        runDataSourceCall("getDataSources", arguments: nil, parse: { RollaDataSourcesStatus.from($0) }, completion: completion)
+    }
+
+    /// Connect an external data source from your own UI: the provider's
+    /// sign-in for Garmin and Oura (in-app when `oauthCallbackScheme` is
+    /// set, else in the browser), the HealthKit permission sheet for Apple
+    /// Health. The SDK registers the connection with the backend and, with
+    /// `setAsPrimary`, makes it the member's primary source.
+    ///
+    /// Once connected, read ``getDataSources(completion:)``: a source whose
+    /// ``RollaHistoricalImportInfo/state`` is `eligible` can be offered a
+    /// historical import through ``startHistoricalImport(_:completion:)``.
+    ///
+    /// The result also goes to
+    /// ``RollaDelegate/rollaDidFinishConnectingDataSource(_:result:)``. When
+    /// the app is terminated while the Garmin or Oura sign-in is open, the
+    /// completion never comes; the SDK finishes that connect when its engine
+    /// next starts for the same member, within an hour, and reports it to the
+    /// delegate only.
+    ///
+    /// - Parameters:
+    ///   - source: The source. ``RollaDataSource/band`` is refused as
+    ///     ``RollaDataSourceError/unsupportedSource``: pairing a Rolla band
+    ///     stays in the SDK UI.
+    ///   - setAsPrimary: Make it the primary source once connected. Default true.
+    ///   - completion: Delivers the result on the main thread.
+    public func connectDataSource(
+        _ source: RollaDataSource,
+        setAsPrimary: Bool = true,
+        completion: @escaping (Result<RollaConnectResult, RollaError>) -> Void
+    ) {
+        runDataSourceCall(
+            "connectDataSource",
+            arguments: ["source": source.rawValue, "setAsPrimary": setAsPrimary],
+            parse: { RollaConnectResult.from($0) },
+            completion: completion
+        )
+    }
+
+    /// Disconnect an external data source. When it was primary, the next
+    /// connected external source becomes primary.
+    public func disconnectDataSource(
+        _ source: RollaDataSource,
+        completion: @escaping (Result<RollaDataSourceActionResult, RollaError>) -> Void
+    ) {
+        runDataSourceCall(
+            "disconnectDataSource",
+            arguments: ["source": source.rawValue],
+            parse: { RollaDataSourceActionResult.from($0) },
+            completion: completion
+        )
+    }
+
+    /// Make a connected source the member's primary source.
+    public func setPrimaryDataSource(
+        _ source: RollaDataSource,
+        completion: @escaping (Result<RollaDataSourceActionResult, RollaError>) -> Void
+    ) {
+        runDataSourceCall(
+            "setPrimaryDataSource",
+            arguments: ["source": source.rawValue],
+            parse: { RollaDataSourceActionResult.from($0) },
+            completion: completion
+        )
+    }
+
+    /// Start the historical import the backend offers for a connected source,
+    /// after the member accepted your offer.
+    ///
+    /// Apple Health imports run on the device, in the foreground: keep your
+    /// progress screen up until the terminal step. Each step goes to
+    /// ``RollaDelegate/rollaDidUpdateHistoricalImport(_:progress:)``; the
+    /// completion gets the terminal one. Garmin and Oura imports run on the
+    /// server, so the completion gets ``RollaHistoricalImportPhase/cloudStarted``.
+    ///
+    /// Calling it while a run for the source is going joins that run. Calling
+    /// it for a run the app was closed during continues it.
+    public func startHistoricalImport(
+        _ source: RollaDataSource,
+        completion: @escaping (Result<RollaHistoricalImportProgress, RollaError>) -> Void
+    ) {
+        runDataSourceCall(
+            "startHistoricalImport",
+            arguments: ["source": source.rawValue],
+            parse: { RollaHistoricalImportProgress.from($0) },
+            completion: completion
+        )
+    }
+
+    /// Decline the historical import offered for a source. It can be offered again.
+    public func skipHistoricalImport(
+        _ source: RollaDataSource,
+        completion: @escaping (Result<RollaDataSourceActionResult, RollaError>) -> Void
+    ) {
+        runDataSourceCall(
+            "skipHistoricalImport",
+            arguments: ["source": source.rawValue],
+            parse: { RollaDataSourceActionResult.from($0) },
+            completion: completion
+        )
+    }
+
+    /// Same engine path as ``syncHealthData(includeSamples:completion:)``:
+    /// host events wired when nothing is presented, engine started headless,
+    /// `self` held strongly through the round trip so the completion always runs.
+    private func runDataSourceCall<T>(
+        _ method: String,
+        arguments: [String: Any]?,
+        parse: @escaping (Any?) -> T?,
+        completion: @escaping (Result<T, RollaError>) -> Void
+    ) {
+        DispatchQueue.main.async {
+            self.wireHostEventCallbacks()
+            self.engineManager.ensureConfigured(with: self.configuration) { configureResult in
+                switch configureResult {
+                case .success:
+                    self.engineManager.invokeDataSourceMethod(method, arguments: arguments, parse: parse, completion: completion)
+                case .failure(let error):
+                    completion(.failure(error))
+                }
+            }
+        }
+    }
+
     /// Open a specific SDK screen (``RollaScreen``), presenting the SDK UI
     /// first when needed — an already-presented UI navigates in place.
     ///
@@ -704,6 +842,14 @@ public final class Rolla {
 
         engineManager.onAccessChanged = { status in
             self.delegate?.rollaDidChangeAccess(self, status: status)
+        }
+
+        engineManager.onDataSourceConnectFinished = { result in
+            self.delegate?.rollaDidFinishConnectingDataSource(self, result: result)
+        }
+
+        engineManager.onHistoricalImportProgress = { progress in
+            self.delegate?.rollaDidUpdateHistoricalImport(self, progress: progress)
         }
 
         // A refresh token is single-use, so a rotation delivered to an

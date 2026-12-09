@@ -90,6 +90,8 @@ final class RollaEngineManager {
     var onGoalsChanged: ((RollaGoalsChanged) -> Void)?
     var onProfileUpdated: ((RollaProfileUpdated) -> Void)?
     var onAccessChanged: ((RollaAccessStatus) -> Void)?
+    var onDataSourceConnectFinished: ((RollaConnectResult) -> Void)?
+    var onHistoricalImportProgress: ((RollaHistoricalImportProgress) -> Void)?
 
     // A headless caller the presenter-first guard turned away while the
     // presentation slot was held. Run when that reservation ends without
@@ -270,6 +272,18 @@ final class RollaEngineManager {
             onAccessChanged?(RollaAccessStatus.from(call.arguments))
             result(nil)
 
+        case "onDataSourceConnectFinished":
+            if let connect = RollaConnectResult.from(call.arguments) {
+                onDataSourceConnectFinished?(connect)
+            }
+            result(nil)
+
+        case "onHistoricalImportProgress":
+            if let progress = RollaHistoricalImportProgress.from(call.arguments) {
+                onHistoricalImportProgress?(progress)
+            }
+            result(nil)
+
         default:
             result(FlutterMethodNotImplemented)
         }
@@ -311,7 +325,8 @@ final class RollaEngineManager {
             "hideBottomNavigation": true,
             "showAddButton": config.showAddButton,
             "showOptionsButton": config.showOptionsButton,
-            "showGoalsSection": config.showGoalsSection
+            "showGoalsSection": config.showGoalsSection,
+            "showDataSourceScreens": config.showDataSourceScreens
         ]
 
         if let userId = config.userId {
@@ -542,6 +557,34 @@ final class RollaEngineManager {
         }
     }
 
+    /// Run one of the data-source calls (`getDataSources`, `connectDataSource`,
+    /// ...) over the method channel and parse its answer map with `parse`.
+    /// Every answer the SDK gives is a map with its own typed error; only a
+    /// missing engine, a channel error or an unreadable answer fails.
+    func invokeDataSourceMethod<T>(
+        _ method: String,
+        arguments: [String: Any]?,
+        parse: @escaping (Any?) -> T?,
+        completion: @escaping (Result<T, RollaError>) -> Void
+    ) {
+        guard let channel = methodChannel else {
+            completion(.failure(.engineFailedToStart))
+            return
+        }
+
+        channel.invokeMethod(method, arguments: arguments) { response in
+            DispatchQueue.main.async {
+                if let error = response as? FlutterError {
+                    completion(.failure(.flutterError(code: error.code, message: error.message ?? "\(method) failed")))
+                } else if let parsed = parse(response) {
+                    completion(.success(parsed))
+                } else {
+                    completion(.failure(.flutterError(code: "INVALID_RESPONSE", message: "Unreadable \(method) answer")))
+                }
+            }
+        }
+    }
+
     /// Ask the SDK UI to navigate to a screen over the method channel.
     ///
     /// Resolves to a typed ``RollaOpenScreenStatus`` — every outcome,
@@ -649,6 +692,8 @@ final class RollaEngineManager {
         onGoalsChanged = nil
         onProfileUpdated = nil
         onAccessChanged = nil
+        onDataSourceConnectFinished = nil
+        onHistoricalImportProgress = nil
         deferredHostEventWiring = nil
         presentationLaunched = false
         engine?.destroyContext()

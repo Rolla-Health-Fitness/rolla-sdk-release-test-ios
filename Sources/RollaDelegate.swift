@@ -220,6 +220,35 @@ public protocol RollaDelegate: AnyObject {
     ///   - rolla: The Rolla instance delivering the event.
     ///   - status: The user's access status.
     func rollaDidChangeAccess(_ rolla: Rolla, status: RollaAccessStatus)
+
+    /// Called when a ``Rolla/connectDataSource(_:setAsPrimary:completion:)``
+    /// call finishes, with the same result its completion gets. Lets a screen
+    /// other than the one that started the connect follow it.
+    ///
+    /// Also called once, when the engine next starts for the same member, for
+    /// a Garmin or Oura connect whose app was terminated during the sign-in:
+    /// the SDK reads the backend, applies `setAsPrimary` and reports
+    /// `connected`, or `cancelled` when the source did not connect. Set the
+    /// delegate before the engine starts to hear it.
+    ///
+    /// - Parameters:
+    ///   - rolla: The Rolla instance delivering the event.
+    ///   - result: How the connect ended.
+    func rollaDidFinishConnectingDataSource(_ rolla: Rolla, result: RollaConnectResult)
+
+    /// Called for every step of a historical import, whether your app or the
+    /// SDK's own offer started it: the accepted window, each stage and window
+    /// of an Apple Health import with an overall fraction, and the terminal
+    /// step (completed, failed, skipped, or cloud started for Garmin and Oura).
+    ///
+    /// Apple Health imports run in the foreground, with the screen kept on;
+    /// one the app is closed during continues on the next
+    /// ``Rolla/startHistoricalImport(_:completion:)``.
+    ///
+    /// - Parameters:
+    ///   - rolla: The Rolla instance delivering the event.
+    ///   - progress: The step.
+    func rollaDidUpdateHistoricalImport(_ rolla: Rolla, progress: RollaHistoricalImportProgress)
 }
 
 public extension RollaDelegate {
@@ -240,4 +269,6 @@ public extension RollaDelegate {
     func rollaDidChangeGoals(_ rolla: Rolla, change: RollaGoalsChanged) {}
     func rollaDidUpdateProfile(_ rolla: Rolla, update: RollaProfileUpdated) {}
     func rollaDidChangeAccess(_ rolla: Rolla, status: RollaAccessStatus) {}
+    func rollaDidFinishConnectingDataSource(_ rolla: Rolla, result: RollaConnectResult) {}
+    func rollaDidUpdateHistoricalImport(_ rolla: Rolla, progress: RollaHistoricalImportProgress) {}
 }
