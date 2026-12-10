@@ -10,7 +10,13 @@
 
 ---
 
-## 0.2.2 [Draft]
+## 0.2.3 [Draft]
+
+> **No documented changes yet.** When adding a new changelog entry, follow the pattern from previous versions in this file and see [`docs/changelog/CHANGELOG_WORKFLOW.md`](docs/changelog/CHANGELOG_WORKFLOW.md). Delete this note when you add the first bullet.
+
+---
+
+## 0.2.2
 
 ### All platforms
 
@@ -24,7 +30,7 @@
 
 - **[feature] Hosts can build their own screens for connecting Garmin, Oura, Apple Health and Health Connect and for the historical import offer, while the SDK does the work.** `getDataSources` reads each source's connection, which one is primary and whether a historical import can be offered; `connectDataSource` runs the provider's sign-in or the health permission and registers the connection; `disconnectDataSource`, `setPrimaryDataSource`, `startHistoricalImport` and `skipHistoricalImport` do the rest. A failed import can be offered again: `canStart` is true for it, `startHistoricalImport` runs it again and `skipHistoricalImport` declines it, and the SDK's own Import history action offers it as a retry. Every refusal is a typed `RollaDataSourceError` the host can word its own way. An Apple Health or Health Connect import runs on the device in the foreground and reports each step (stage, overall fraction, terminal result) to the new `rollaDidUpdateHistoricalImport` / `onHistoricalImportProgress` event, or the `historicalImportProgress` stream on Flutter; a connect also reports to `rollaDidFinishConnectingDataSource` / `onDataSourceConnectFinished`, or the `dataSourceConnectFinished` stream on Flutter. If the app is closed by the system while the Garmin or Oura sign-in is open, the SDK finishes that connect the next time it starts for the same member and reports it there. The new `showDataSourceScreens` option (default `true`) set to `false` hides the SDK's own Connections page, data-source picker and import offer; Rolla device pairing is not affected. Available on Flutter `RollaSDK`, and `Rolla` on iOS and Android, where `connectDataSource` takes the activity on screen.
 
-- **[fix] The SDK's Data Sources screens keep the member's choice to make a newly connected Garmin or Oura source primary when the system closes the app during the sign-in.** Android does under memory pressure. The SDK applies the choice the next time it starts for the same member, within an hour. No public API changes.
+- **[improvement] General bugfixes and stability improvements.**
 
 ---
 

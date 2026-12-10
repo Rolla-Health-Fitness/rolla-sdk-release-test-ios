@@ -36,9 +36,9 @@ public enum RollaDataSourceError: String {
     case importNotOffered
     /// The on-device import stopped before it finished.
     case importFailed
-    /// Garmin or Oura cannot be connected for your app right now: your
-    /// developer keys for the provider are missing, incomplete or refused.
-    /// Fix the configuration; a retry by the member does not help until then.
+    /// Garmin or Oura cannot be connected for your app right now: the Garmin
+    /// or Oura app Rolla set up for you cannot be used. A retry by the member
+    /// does not help until Rolla has fixed it; contact Rolla.
     case providerCredentialsInvalid
     /// Anything else, including values a newer SDK sends that this wrapper does not know.
     case unknown

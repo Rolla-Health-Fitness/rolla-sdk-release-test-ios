@@ -82,7 +82,8 @@ public struct RollaDataSourcesStatus {
     /// Every external source you may offer or the member has connected, in
     /// the order the SDK's own picker uses.
     public let sources: [RollaDataSourceInfo]
-    /// Set when the read failed; ``sources`` is then empty.
+    /// Set when the read failed; ``sources`` then lists the available
+    /// sources with nothing connected, so a picker can still be drawn.
     public let error: RollaDataSourceError?
     public let message: String?
 
