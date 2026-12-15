@@ -5,6 +5,8 @@ public enum AHSleepStageType: String, Sendable, CaseIterable {
     case light
     case deep
     case rem
+    /// Asleep with no stage information.
+    case sleeping
 }
 
 public struct AHSleepSample: Sendable {

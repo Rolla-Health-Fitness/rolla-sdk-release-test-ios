@@ -270,7 +270,7 @@ private func mapSleepStage(_ value: Int) -> AHSleepStageType? {
         case HKCategoryValueSleepAnalysis.awake.rawValue:
             return .awake
         case HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue:
-            return .light
+            return .sleeping
         case HKCategoryValueSleepAnalysis.asleepCore.rawValue:
             return .light
         case HKCategoryValueSleepAnalysis.asleepDeep.rawValue:
@@ -285,7 +285,7 @@ private func mapSleepStage(_ value: Int) -> AHSleepStageType? {
         case HKCategoryValueSleepAnalysis.awake.rawValue:
             return .awake
         case HKCategoryValueSleepAnalysis.asleep.rawValue:
-            return .light
+            return .sleeping
         default:
             return nil
         }

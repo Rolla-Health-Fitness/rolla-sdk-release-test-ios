@@ -195,6 +195,7 @@ private extension AppleHealthDataType {
         case .activeEnergyBurned: return .activeEnergyBurned
         case .sleepAnalysis: return .sleepAnalysis
         case .heartRateVariability: return .heartRateVariability
+        case .restingHeartRate: return .restingHeartRate
         case .workout: return .workout
         case .workoutRoute: return .workoutRoute
         case .distanceWalkingRunning: return .distanceWalkingRunning
@@ -304,6 +305,7 @@ private extension AHSleepStageType {
         case .light: return .light
         case .deep: return .deep
         case .rem: return .rem
+        case .sleeping: return .sleeping
         }
     }
 }

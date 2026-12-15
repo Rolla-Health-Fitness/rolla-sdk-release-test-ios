@@ -6,6 +6,7 @@ public enum DataType: String, CaseIterable, Sendable {
     case activeEnergyBurned
     case sleepAnalysis
     case heartRateVariability
+    case restingHeartRate
     
     case workout
     case workoutRoute
@@ -50,7 +51,8 @@ public extension DataType {
     static var heartRelated: [DataType] {
         [
             .heartRate,
-            .heartRateVariability
+            .heartRateVariability,
+            .restingHeartRate
         ]
     }
     

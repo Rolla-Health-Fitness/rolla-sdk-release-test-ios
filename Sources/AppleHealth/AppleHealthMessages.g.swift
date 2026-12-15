@@ -134,15 +134,16 @@ enum AppleHealthDataType: Int {
   case activeEnergyBurned = 2
   case sleepAnalysis = 3
   case heartRateVariability = 4
-  case workout = 5
-  case workoutRoute = 6
-  case distanceWalkingRunning = 7
-  case distanceCycling = 8
-  case runningSpeed = 9
-  case cyclingCadence = 10
-  case cyclingPower = 11
-  case weight = 12
-  case bloodPressure = 13
+  case restingHeartRate = 5
+  case workout = 6
+  case workoutRoute = 7
+  case distanceWalkingRunning = 8
+  case distanceCycling = 9
+  case runningSpeed = 10
+  case cyclingCadence = 11
+  case cyclingPower = 12
+  case weight = 13
+  case bloodPressure = 14
 }
 
 enum AppleHealthAuthorizationResult: Int {
@@ -169,11 +170,14 @@ enum AppleHealthReadRequestStatus: Int {
   case unknown = 2
 }
 
+/// [sleeping] is asleep with no stage information (asleepUnspecified, and
+/// asleep before iOS 16).
 enum AppleHealthSleepStageType: Int {
   case awake = 0
   case light = 1
   case deep = 2
   case rem = 3
+  case sleeping = 4
 }
 
 enum WorkoutActivityType: Int {

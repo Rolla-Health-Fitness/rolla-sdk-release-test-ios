@@ -25,6 +25,8 @@ extension DataType {
             return HKCategoryType.categoryType(forIdentifier: .sleepAnalysis)
         case .heartRateVariability:
             return HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN)
+        case .restingHeartRate:
+            return HKQuantityType.quantityType(forIdentifier: .restingHeartRate)
         case .workout:
             return HKObjectType.workoutType()
         case .workoutRoute:
@@ -65,6 +67,8 @@ extension DataType {
             return HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned)
         case .heartRateVariability:
             return HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN)
+        case .restingHeartRate:
+            return HKQuantityType.quantityType(forIdentifier: .restingHeartRate)
         case .distanceWalkingRunning:
             return HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning)
         case .distanceCycling:
@@ -95,7 +99,7 @@ extension DataType {
         switch self {
         case .steps:
             return .count()
-        case .heartRate:
+        case .heartRate, .restingHeartRate:
             return .count().unitDivided(by: .minute())
         case .activeEnergyBurned:
             return .kilocalorie()
@@ -123,7 +127,7 @@ extension DataType {
         switch self {
         case .steps, .activeEnergyBurned, .distanceWalkingRunning, .distanceCycling:
             return true
-        case .heartRate, .heartRateVariability, .sleepAnalysis, .workout, .workoutRoute, .cyclingCadence, .cyclingPower, .runningSpeed, .weight, .bloodPressure:
+        case .heartRate, .heartRateVariability, .restingHeartRate, .sleepAnalysis, .workout, .workoutRoute, .cyclingCadence, .cyclingPower, .runningSpeed, .weight, .bloodPressure:
             return false
         }
     }

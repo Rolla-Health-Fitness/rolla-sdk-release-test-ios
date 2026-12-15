@@ -240,7 +240,8 @@ public struct RollaSyncedStepsSample {
 }
 
 /// A single sleep-stage block. `startTime`/`endTime` are epoch ms (UTC);
-/// `stage` ∈ `awake` | `light` | `deep` | `rem`.
+/// `stage` ∈ `awake` | `light` | `deep` | `rem` | `sleeping` (asleep, recorded
+/// by the source without stages).
 public struct RollaSyncedSleepSample {
     public let startTime: Int
     public let endTime: Int
