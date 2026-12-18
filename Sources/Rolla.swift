@@ -27,8 +27,15 @@ public final class Rolla {
         DispatchQueue.main.async { [weak self] in
             HealthBackgroundDelivery.shared.hostHandler = { done in
                 guard let self else {
-                    HealthBackgroundDelivery.shared.hostHandler = nil
-                    done()
+                    // This instance is gone: the wake goes to the running engine, if any,
+                    // so a host that releases its instance still gets this sync.
+                    let delivery = HealthBackgroundDelivery.shared
+                    delivery.hostHandler = nil
+                    if let engineHandler = delivery.engineHandler {
+                        engineHandler(done)
+                    } else {
+                        done()
+                    }
                     return
                 }
                 self.syncHealthData { _ in done() }
