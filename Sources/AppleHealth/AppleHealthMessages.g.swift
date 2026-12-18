@@ -55,6 +55,10 @@ private func wrapError(_ error: Any) -> [Any?] {
   ]
 }
 
+private func createConnectionError(withChannelName channelName: String) -> AppleHealthPigeonError {
+  return AppleHealthPigeonError(code: "channel-error", message: "Unable to establish connection on channel: '\(channelName)'.", details: "")
+}
+
 private func isNullish(_ value: Any?) -> Bool {
   return value is NSNull || value == nil
 }
@@ -1231,6 +1235,12 @@ protocol AppleHealthHostApi {
   /// Throws FlutterError on failure.
   func queryWorkouts(request: WorkoutQueryRequest, completion: @escaping (Result<WorkoutQueryResponse, Error>) -> Void)
   func queryChanges(request: HealthChangesRequest, completion: @escaping (Result<HealthChangesResponse, Error>) -> Void)
+  /// Turns on or off HealthKit waking the app when another app writes data. Kept across
+  /// launches; needs the `com.apple.developer.healthkit.background-delivery` entitlement.
+  func setBackgroundDeliveryEnabled(enabled: Bool) throws
+  /// Dart listens on [AppleHealthBackgroundApi] from now on: wakes that came before it did are
+  /// delivered now.
+  func listenForBackgroundChanges() throws
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -1415,6 +1425,75 @@ class AppleHealthHostApiSetup {
       }
     } else {
       queryChangesChannel.setMessageHandler(nil)
+    }
+    /// Turns on or off HealthKit waking the app when another app writes data. Kept across
+    /// launches; needs the `com.apple.developer.healthkit.background-delivery` entitlement.
+    let setBackgroundDeliveryEnabledChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.apple_health.AppleHealthHostApi.setBackgroundDeliveryEnabled\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setBackgroundDeliveryEnabledChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let enabledArg = args[0] as! Bool
+        do {
+          try api.setBackgroundDeliveryEnabled(enabled: enabledArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setBackgroundDeliveryEnabledChannel.setMessageHandler(nil)
+    }
+    /// Dart listens on [AppleHealthBackgroundApi] from now on: wakes that came before it did are
+    /// delivered now.
+    let listenForBackgroundChangesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.apple_health.AppleHealthHostApi.listenForBackgroundChanges\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      listenForBackgroundChangesChannel.setMessageHandler { _, reply in
+        do {
+          try api.listenForBackgroundChanges()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      listenForBackgroundChangesChannel.setMessageHandler(nil)
+    }
+  }
+}
+/// Generated protocol from Pigeon that represents Flutter messages that can be called from Swift.
+protocol AppleHealthBackgroundApiProtocol {
+  /// HealthKit woke the app in the background for new data. Completes when the sync it starts
+  /// is done, which is when HealthKit is told the wake was handled.
+  func onHealthDataChanged(completion: @escaping (Result<Void, AppleHealthPigeonError>) -> Void)
+}
+class AppleHealthBackgroundApi: AppleHealthBackgroundApiProtocol {
+  private let binaryMessenger: FlutterBinaryMessenger
+  private let messageChannelSuffix: String
+  init(binaryMessenger: FlutterBinaryMessenger, messageChannelSuffix: String = "") {
+    self.binaryMessenger = binaryMessenger
+    self.messageChannelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+  }
+  var codec: AppleHealthMessagesPigeonCodec {
+    return AppleHealthMessagesPigeonCodec.shared
+  }
+  /// HealthKit woke the app in the background for new data. Completes when the sync it starts
+  /// is done, which is when HealthKit is told the wake was handled.
+  func onHealthDataChanged(completion: @escaping (Result<Void, AppleHealthPigeonError>) -> Void) {
+    let channelName: String = "dev.flutter.pigeon.apple_health.AppleHealthBackgroundApi.onHealthDataChanged\(messageChannelSuffix)"
+    let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+    channel.sendMessage(nil) { response in
+      guard let listResponse = response as? [Any?] else {
+        completion(.failure(createConnectionError(withChannelName: channelName)))
+        return
+      }
+      if listResponse.count > 1 {
+        let code: String = listResponse[0] as! String
+        let message: String? = nilOrValue(listResponse[1])
+        let details: String? = nilOrValue(listResponse[2])
+        completion(.failure(AppleHealthPigeonError(code: code, message: message, details: details)))
+      } else {
+        completion(.success(()))
+      }
     }
   }
 }

@@ -1000,6 +1000,10 @@ protocol RollaBluetoothHostApi {
   ///
   /// Returns the current Bluetooth state as [BluetoothState].
   func checkBluetoothState(completion: @escaping (Result<BluetoothState, Error>) -> Void)
+  /// Asks the member to turn Bluetooth on through the system dialog (Android
+  /// only; iOS offers no such dialog, so this is a no-op there). The outcome
+  /// arrives through [RollaBluetoothFlutterApi.onBluetoothStateChanged].
+  func requestEnableBluetooth() throws
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -1181,6 +1185,22 @@ class RollaBluetoothHostApiSetup {
       }
     } else {
       checkBluetoothStateChannel.setMessageHandler(nil)
+    }
+    /// Asks the member to turn Bluetooth on through the system dialog (Android
+    /// only; iOS offers no such dialog, so this is a no-op there). The outcome
+    /// arrives through [RollaBluetoothFlutterApi.onBluetoothStateChanged].
+    let requestEnableBluetoothChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rolla_sdk.RollaBluetoothHostApi.requestEnableBluetooth\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      requestEnableBluetoothChannel.setMessageHandler { _, reply in
+        do {
+          try api.requestEnableBluetooth()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      requestEnableBluetoothChannel.setMessageHandler(nil)
     }
   }
 }
@@ -1835,6 +1855,17 @@ protocol LocationHostApi {
   func requestAlwaysLocationPermission(completion: @escaping (Result<Void, Error>) -> Void)
   func startLocationTracking(type: BandActivityType, completion: @escaping (Result<Void, Error>) -> Void)
   func stopLocationTracking(completion: @escaping (Result<Void, Error>) -> Void)
+  /// Whether the device's Location Services are on. Needs no permission and
+  /// never asks for one.
+  func isLocationServiceEnabled(completion: @escaping (Result<Bool, Error>) -> Void)
+  /// Opens the system Location Services settings (Android), or the app's own
+  /// settings page (iOS, which offers no public link to Location Services).
+  func openLocationSettings() throws
+  /// A coarse fix for display only, never for the recorded route: the last
+  /// known location when it is at most 15 minutes old, else one coarse fix
+  /// within 5 seconds, else null. Never asks for permission; returns null
+  /// when location is not allowed or Location Services are off.
+  func getDisplayLocationFix(completion: @escaping (Result<GpsData?, Error>) -> Void)
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -1889,6 +1920,57 @@ class LocationHostApiSetup {
       }
     } else {
       stopLocationTrackingChannel.setMessageHandler(nil)
+    }
+    /// Whether the device's Location Services are on. Needs no permission and
+    /// never asks for one.
+    let isLocationServiceEnabledChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rolla_sdk.LocationHostApi.isLocationServiceEnabled\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      isLocationServiceEnabledChannel.setMessageHandler { _, reply in
+        api.isLocationServiceEnabled { result in
+          switch result {
+          case .success(let res):
+            reply(wrapResult(res))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      isLocationServiceEnabledChannel.setMessageHandler(nil)
+    }
+    /// Opens the system Location Services settings (Android), or the app's own
+    /// settings page (iOS, which offers no public link to Location Services).
+    let openLocationSettingsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rolla_sdk.LocationHostApi.openLocationSettings\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      openLocationSettingsChannel.setMessageHandler { _, reply in
+        do {
+          try api.openLocationSettings()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      openLocationSettingsChannel.setMessageHandler(nil)
+    }
+    /// A coarse fix for display only, never for the recorded route: the last
+    /// known location when it is at most 15 minutes old, else one coarse fix
+    /// within 5 seconds, else null. Never asks for permission; returns null
+    /// when location is not allowed or Location Services are off.
+    let getDisplayLocationFixChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rolla_sdk.LocationHostApi.getDisplayLocationFix\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      getDisplayLocationFixChannel.setMessageHandler { _, reply in
+        api.getDisplayLocationFix { result in
+          switch result {
+          case .success(let res):
+            reply(wrapResult(res))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      getDisplayLocationFixChannel.setMessageHandler(nil)
     }
   }
 }
@@ -2533,6 +2615,15 @@ protocol RollaPermissionsHostApi {
   /// This requests WhenInUse authorization on iOS, which triggers the system permission dialog
   /// Returns true if granted, false if denied or restricted
   func requestLocationPermission(completion: @escaping (Result<Bool, Error>) -> Void)
+  /// Registers the Bluetooth host APIs (band, heart rate monitor, firmware) and
+  /// builds the stack behind them. iOS only, and safe to call again.
+  ///
+  /// On iOS creating a `CBCentralManager` is what asks for Bluetooth access,
+  /// and without `NSBluetoothAlwaysUsageDescription` it ends the process, so
+  /// nothing Bluetooth exists until Dart calls this. A host that uses no
+  /// Bluetooth never does, and calling a Bluetooth host API before this fails
+  /// with a channel error.
+  func startBluetooth() throws
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -2628,6 +2719,27 @@ class RollaPermissionsHostApiSetup {
       }
     } else {
       requestLocationPermissionChannel.setMessageHandler(nil)
+    }
+    /// Registers the Bluetooth host APIs (band, heart rate monitor, firmware) and
+    /// builds the stack behind them. iOS only, and safe to call again.
+    ///
+    /// On iOS creating a `CBCentralManager` is what asks for Bluetooth access,
+    /// and without `NSBluetoothAlwaysUsageDescription` it ends the process, so
+    /// nothing Bluetooth exists until Dart calls this. A host that uses no
+    /// Bluetooth never does, and calling a Bluetooth host API before this fails
+    /// with a channel error.
+    let startBluetoothChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.rolla_sdk.RollaPermissionsHostApi.startBluetooth\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      startBluetoothChannel.setMessageHandler { _, reply in
+        do {
+          try api.startBluetooth()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      startBluetoothChannel.setMessageHandler(nil)
     }
   }
 }

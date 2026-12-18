@@ -1,4 +1,6 @@
+import CoreLocation
 import Foundation
+import UIKit
 
 final class LocationHostApiHandler: @unchecked Sendable {
     private let flutterApi: RollaBandGpsApi
@@ -76,6 +78,39 @@ extension LocationHostApiHandler: LocationHostApi {
         }
     }
     
+    func isLocationServiceEnabled(completion: @escaping (Result<Bool, any Error>) -> Void) {
+        // locationServicesEnabled() blocks, so it is read off the main thread.
+        DispatchQueue.global(qos: .userInitiated).async {
+            let enabled = CLLocationManager.locationServicesEnabled()
+            DispatchQueue.main.async { completion(.success(enabled)) }
+        }
+    }
+
+    func openLocationSettings() throws {
+        // iOS has no public link to the Location Services page; the app's own
+        // settings page is the closest one.
+        Task { @MainActor in
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                UIApplication.shared.open(url)
+            }
+        }
+    }
+
+    func getDisplayLocationFix(completion: @escaping (Result<GpsData?, any Error>) -> Void) {
+        DisplayLocationFix.request { location in
+            let gpsData = location.map {
+                GpsData(
+                    latitude: $0.coordinate.latitude,
+                    longitude: $0.coordinate.longitude,
+                    altitude: nil,
+                    timestamp: Int64($0.timestamp.timeIntervalSince1970),
+                    isSegmentStart: false
+                )
+            }
+            completion(.success(gpsData))
+        }
+    }
+
     private func startLocationStreaming(_ locationStream: AsyncStream<LocationData>) async {
         streamingTask = Task {
             do {
@@ -127,5 +162,74 @@ extension LocationHostApiHandler: LocationHostApi {
         default:
             return .other
         }
+    }
+}
+
+/// One coarse fix for display only, never for the recorded route: the cached
+/// fix when at most 15 minutes old, else one fix within 5 seconds, else nil.
+/// Never asks for permission. Completes on the main thread.
+private final class DisplayLocationFix: NSObject, CLLocationManagerDelegate {
+    private static let maxAge: TimeInterval = 15 * 60
+    private static let timeout: TimeInterval = 5
+
+    private let manager = CLLocationManager()
+    private var completion: ((CLLocation?) -> Void)?
+    /// Holds the request alive until it completes; the manager does not retain its delegate.
+    private var retainedSelf: DisplayLocationFix?
+
+    private init(completion: @escaping (CLLocation?) -> Void) {
+        self.completion = completion
+    }
+
+    static func request(completion: @escaping (CLLocation?) -> Void) {
+        // locationServicesEnabled() blocks, so it is read off the main thread.
+        DispatchQueue.global(qos: .userInitiated).async {
+            let servicesEnabled = CLLocationManager.locationServicesEnabled()
+            DispatchQueue.main.async {
+                guard servicesEnabled else {
+                    completion(nil)
+                    return
+                }
+                DisplayLocationFix(completion: completion).start()
+            }
+        }
+    }
+
+    private func start() {
+        switch manager.authorizationStatus {
+        case .authorizedAlways, .authorizedWhenInUse:
+            break
+        default:
+            finish(nil)
+            return
+        }
+        if let cached = manager.location, (0...Self.maxAge).contains(-cached.timestamp.timeIntervalSinceNow) {
+            finish(cached)
+            return
+        }
+        retainedSelf = self
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        manager.requestLocation()
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.timeout) { [weak self] in
+            self?.finish(nil)
+        }
+    }
+
+    private func finish(_ location: CLLocation?) {
+        guard let completion else { return }
+        self.completion = nil
+        manager.delegate = nil
+        manager.stopUpdatingLocation()
+        retainedSelf = nil
+        completion(location)
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        finish(locations.last)
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error) {
+        finish(nil)
     }
 }

@@ -539,6 +539,7 @@ final class RollaEngineManager {
     /// carries the raw sample arrays when requested.
     func syncHealthData(
         includeSamples: Bool = false,
+        requestPermissions: Bool = false,
         completion: @escaping (Result<RollaSyncResult, RollaError>) -> Void
     ) {
         guard let channel = methodChannel else {
@@ -546,7 +547,8 @@ final class RollaEngineManager {
             return
         }
 
-        channel.invokeMethod("syncHealthData", arguments: ["includeSamples": includeSamples]) { response in
+        let arguments = ["includeSamples": includeSamples, "requestPermissions": requestPermissions]
+        channel.invokeMethod("syncHealthData", arguments: arguments) { response in
             DispatchQueue.main.async {
                 if let error = response as? FlutterError {
                     completion(.failure(.flutterError(code: error.code, message: error.message ?? "Sync failed")))

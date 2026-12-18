@@ -27,7 +27,19 @@ final class RollaPermissionsHandler: NSObject, RollaPermissionsHostApi {
     /// Called when user responds to the system permission dialog
     private var locationCompletion: ((Result<Bool, Error>) -> Void)?
 
+    /// Registers the Bluetooth host APIs; see `AppDependencies.startBluetooth`.
+    private let onStartBluetooth: () -> Void
+
+    init(onStartBluetooth: @escaping () -> Void) {
+        self.onStartBluetooth = onStartBluetooth
+        super.init()
+    }
+
     // MARK: - RollaPermissionsHostApi Implementation
+
+    func startBluetooth() throws {
+        onStartBluetooth()
+    }
 
     /// Check current Bluetooth permission status
     /// - Parameter completion: Result with true if granted, false otherwise

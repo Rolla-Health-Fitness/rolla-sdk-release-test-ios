@@ -4,6 +4,9 @@ import UIKit
 
 public class AppleHealthPlugin: NSObject, FlutterPlugin {
     private let manager: AppleHealthManager
+
+    /// The Dart side of background delivery; set by whoever registers this handler.
+    var backgroundApi: AppleHealthBackgroundApi?
     
     public override init() {
         self.manager = AppleHealthManager.create()
@@ -12,6 +15,7 @@ public class AppleHealthPlugin: NSObject, FlutterPlugin {
     
     public static func register(with registrar: FlutterPluginRegistrar) {
         let instance = AppleHealthPlugin()
+        instance.backgroundApi = AppleHealthBackgroundApi(binaryMessenger: registrar.messenger())
         AppleHealthHostApiSetup.setUp(
             binaryMessenger: registrar.messenger(),
             api: instance
@@ -23,6 +27,21 @@ extension AppleHealthPlugin: AppleHealthHostApi {
     func isAvailable() throws -> Bool {
         AppleHealthManager.isHealthDataAvailable
     }
+
+    func setBackgroundDeliveryEnabled(enabled: Bool) throws {
+        HealthBackgroundDelivery.shared.setEnabled(enabled)
+    }
+
+    func listenForBackgroundChanges() throws {
+        // Weak: an engine that is gone answers the wake at once instead of holding it.
+        HealthBackgroundDelivery.shared.engineHandler = { [weak self] done in
+            guard let api = self?.backgroundApi else {
+                done()
+                return
+            }
+            api.onHealthDataChanged { _ in done() }
+        }
+    }
     
     func requestReadAuthorization(
         dataTypes: [AppleHealthDataType],
@@ -32,6 +51,8 @@ extension AppleHealthPlugin: AppleHealthHostApi {
             let status = await manager.requestAuthorization(
                 for: dataTypes.map { $0.toNative() }
             )
+            // Observers started before the member answered were ended by HealthKit.
+            await MainActor.run { HealthBackgroundDelivery.shared.resume() }
             completion(.success(status.toPigeon()))
         }
     }

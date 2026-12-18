@@ -16,8 +16,23 @@ final class AppDependencies {
 
     let logger: RollaLogger
 
-    let rollaBandManager: RollaBandManager
-    let bluetoothStateMonitor: RollaBandBluetoothStateMonitor
+    /// Building either creates the `CBCentralManager`, which on iOS is what asks
+    /// for Bluetooth access (and ends the process in a host without
+    /// `NSBluetoothAlwaysUsageDescription`). Both are lazy so that only
+    /// `startBluetooth()` builds them; nothing else may touch them or the
+    /// handlers that hold them.
+    lazy var rollaBandManager: RollaBandManager = {
+        RollaBandManager(
+            bluetoothQueueLabel: "app.rolla.bluetooth",
+            logger: logger
+        )
+    }()
+
+    lazy var bluetoothStateMonitor: RollaBandBluetoothStateMonitor = {
+        RollaBandBluetoothStateMonitor()
+    }()
+
+    private var bluetoothStarted = false
 
     lazy var rollaBandHandler: RollaBluetoothHostApiHandler = {
         RollaBluetoothHostApiHandler(
@@ -76,12 +91,6 @@ final class AppDependencies {
         }
     }()
     
-    /// Handles iOS permission requests for Bluetooth and Location
-    /// This is registered automatically - host apps don't need any AppDelegate code
-    lazy var rollaPermissionsHandler: RollaPermissionsHandler = {
-        RollaPermissionsHandler()
-    }()
-
     lazy var groupInstallationHandler: GroupInstallationHandler = {
         GroupInstallationHandler()
     }()
@@ -132,13 +141,6 @@ final class AppDependencies {
             enabled: true
         )
 
-        self.rollaBandManager = RollaBandManager(
-            bluetoothQueueLabel: "app.rolla.bluetooth",
-            logger: logger
-        )
-
-        self.bluetoothStateMonitor = RollaBandBluetoothStateMonitor()
-
         self.bluetoothFlutterApi = RollaBluetoothFlutterApi(
             binaryMessenger: binaryMessenger
         )
@@ -178,37 +180,14 @@ final class AppDependencies {
         self.locationDependencies = LocationDependencies(logger: logger)
     }
     
+    /// Registers every host API that needs no Bluetooth. The Bluetooth ones wait
+    /// for `startBluetooth()`.
     func setupFlutterBindings() {
-        RollaBluetoothHostApiSetup.setUp(
-            binaryMessenger: binaryMessenger,
-            api: rollaBandHandler
-        )
-        
-        RollaBandWorkoutHostApiSetup.setUp(
-            binaryMessenger: binaryMessenger,
-            api: rollaBandWorkoutApiHandler
-        )
-        
-        BandCommandHostAPISetup.setUp(
-            binaryMessenger: binaryMessenger,
-            api: rollaBandCommandApiHandler
-        )
-        
         LocationHostApiSetup.setUp(
             binaryMessenger: binaryMessenger,
             api: locationHostApiHandler
         )
         
-        FirmwareHostAPISetup.setUp(
-            binaryMessenger: binaryMessenger,
-            api: firmwareProgressAPIHandler
-        )
-        
-        RollaBandHealthDataHostApiSetup.setUp(
-            binaryMessenger: binaryMessenger,
-            api: rollaBandHealthDataHostApiHandler
-        )
-
         DevicePowerModeHostApiSetup.setUp(
             binaryMessenger: binaryMessenger,
             api: devicePowerModeHandler
@@ -218,7 +197,9 @@ final class AppDependencies {
         // Host apps don't need to configure anything in their AppDelegate
         RollaPermissionsHostApiSetup.setUp(
             binaryMessenger: binaryMessenger,
-            api: rollaPermissionsHandler
+            // Held by its channel alone, and holding these dependencies: Dart asks
+            // for Bluetooth after registration, when nothing else may still own them.
+            api: RollaPermissionsHandler(onStartBluetooth: { self.startBluetooth() })
         )
 
         GroupInstallationHostApiSetup.setUp(
@@ -236,13 +217,9 @@ final class AppDependencies {
             api: phonePedometerHandler
         )
 
-        HrmHostApiSetup.setUp(
-            binaryMessenger: binaryMessenger,
-            api: hrmHostApiHandler
-        )
-
         // Apple Health (HealthKit) handler. Formerly auto-registered by the
         // standalone apple_health plugin; now vendored, so the SDK registers it.
+        appleHealthPlugin.backgroundApi = AppleHealthBackgroundApi(binaryMessenger: binaryMessenger)
         AppleHealthHostApiSetup.setUp(
             binaryMessenger: binaryMessenger,
             api: appleHealthPlugin
@@ -251,6 +228,44 @@ final class AppDependencies {
         // Live Activities handler - automatically handles workout Live Activities (iOS 16.1+)
         // Host apps don't need to configure anything - just create the Widget Extension
         _ = liveWorkoutBridge
+    }
+
+    /// Builds the Bluetooth stack and registers its host APIs: the band, its
+    /// workouts, commands, firmware and health data, and heart rate monitors.
+    /// Dart calls this once it knows the host uses Bluetooth.
+    func startBluetooth() {
+        guard !bluetoothStarted else { return }
+        bluetoothStarted = true
+
+        RollaBluetoothHostApiSetup.setUp(
+            binaryMessenger: binaryMessenger,
+            api: rollaBandHandler
+        )
+
+        RollaBandWorkoutHostApiSetup.setUp(
+            binaryMessenger: binaryMessenger,
+            api: rollaBandWorkoutApiHandler
+        )
+
+        BandCommandHostAPISetup.setUp(
+            binaryMessenger: binaryMessenger,
+            api: rollaBandCommandApiHandler
+        )
+
+        FirmwareHostAPISetup.setUp(
+            binaryMessenger: binaryMessenger,
+            api: firmwareProgressAPIHandler
+        )
+
+        RollaBandHealthDataHostApiSetup.setUp(
+            binaryMessenger: binaryMessenger,
+            api: rollaBandHealthDataHostApiHandler
+        )
+
+        HrmHostApiSetup.setUp(
+            binaryMessenger: binaryMessenger,
+            api: hrmHostApiHandler
+        )
 
         _ = rollaBandObservationsHandler
     }

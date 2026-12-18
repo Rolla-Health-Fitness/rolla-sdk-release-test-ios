@@ -165,6 +165,9 @@ extension RollaBluetoothHostApiHandler: RollaBluetoothHostApi {
         }
     }
 
+    /// iOS offers no dialog to turn Bluetooth on.
+    func requestEnableBluetooth() throws {}
+
     func checkConnectionState(uuid: String, completion: @escaping (Result<ConnectionState, Error>) -> Void) {
         let completionResolver = CompletionResolver(completion)
 

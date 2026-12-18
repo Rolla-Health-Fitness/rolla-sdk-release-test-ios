@@ -14,8 +14,27 @@ public final class Rolla {
     private var pendingCloseReason: RollaCloseReason?
     private var engineManager: RollaEngineManager { RollaEngineManager.shared }
 
+    /// With the `com.apple.developer.healthkit.background-delivery` entitlement,
+    /// the latest instance also syncs Apple Health whenever iOS wakes the app in
+    /// the background for new data, as
+    /// ``syncHealthData(includeSamples:requestPermissions:completion:)`` does,
+    /// with the result in ``RollaDelegate/rollaDidCompleteHealthDataSync(_:result:)``.
+    /// Create the signed-in member's instance in
+    /// `application(_:didFinishLaunchingWithOptions:)` so a wake that has to
+    /// launch your app finds it.
     public init(configuration: RollaConfiguration) {
         self.configuration = configuration
+        DispatchQueue.main.async { [weak self] in
+            HealthBackgroundDelivery.shared.hostHandler = { done in
+                guard let self else {
+                    HealthBackgroundDelivery.shared.hostHandler = nil
+                    done()
+                    return
+                }
+                self.syncHealthData { _ in done() }
+            }
+            HealthBackgroundDelivery.shared.resume()
+        }
     }
 
     public func show(from viewController: UIViewController, transition: RollaTransition = .default) {
@@ -258,9 +277,15 @@ public final class Rolla {
     /// - Parameters:
     ///   - includeSamples: When `true`, also return the raw per-stream samples.
     ///     Defaults to `false` (summaries only).
+    ///   - requestPermissions: When `true` and Apple Health is the primary
+    ///     source but was never asked for read access, present Apple's sheet
+    ///     first and sync once the member answers; without it that call ends as
+    ///     skipped with `appleHealthPermissionRequired`. Defaults to `false`:
+    ///     a sync started in the background cannot present the sheet.
     ///   - completion: Delivers the sync result on the main thread.
     public func syncHealthData(
         includeSamples: Bool = false,
+        requestPermissions: Bool = false,
         completion: @escaping (Result<RollaSyncResult, RollaError>) -> Void
     ) {
         DispatchQueue.main.async {
@@ -278,7 +303,10 @@ public final class Rolla {
             self.engineManager.ensureConfigured(with: self.configuration) { configureResult in
                 switch configureResult {
                 case .success:
-                    self.engineManager.syncHealthData(includeSamples: includeSamples) { result in
+                    self.engineManager.syncHealthData(
+                        includeSamples: includeSamples,
+                        requestPermissions: requestPermissions
+                    ) { result in
                         if case .success(let syncResult) = result {
                             self.delegate?.rollaDidCompleteHealthDataSync(self, result: syncResult)
                         }
