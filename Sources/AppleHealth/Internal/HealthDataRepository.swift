@@ -41,9 +41,37 @@ public actor HealthKitRepository: HealthDataRepository {
         guard let quantityType = dataType.hkQuantityType else {
             throw AppleHealthError.unsupportedDataType(dataType)
         }
-        
+
+        var statistics = try await queryStatistics(
+            quantityType,
+            dataType: dataType,
+            from: startDate,
+            to: endDate,
+            interval: interval
+        )
+        if dataType.isCumulative, let minutes = interval.minute, minutes < 60 {
+            let hourly = try await queryStatistics(
+                quantityType,
+                dataType: dataType,
+                from: startDate,
+                to: endDate,
+                interval: DateComponents(hour: 1)
+            )
+            statistics = scaleToHourlyTotals(statistics, hourly: hourly, anchor: startDate)
+        }
+        // The bucket that starts at `startDate` was uploaded by the sync before this one.
+        return statistics.filter { $0.startDate > startDate }
+    }
+
+    private func queryStatistics(
+        _ quantityType: HKQuantityType,
+        dataType: DataType,
+        from startDate: Date,
+        to endDate: Date,
+        interval: DateComponents
+    ) async throws -> [AHHealthStatistics] {
         let unit = dataType.hkUnit
-        
+
         return try await withCheckedThrowingContinuation { continuation in
             let query = HKStatisticsCollectionQuery(
                 quantityType: quantityType,
@@ -52,13 +80,13 @@ public actor HealthKitRepository: HealthDataRepository {
                 anchorDate: startDate,
                 intervalComponents: interval
             )
-            
+
             query.initialResultsHandler = { _, results, error in
                 if let error {
                     continuation.resume(throwing: AppleHealthError.queryFailed(error.localizedDescription))
                     return
                 }
-                
+
                 let statistics = mapStatisticsCollection(
                     results,
                     unit: unit,
@@ -67,11 +95,11 @@ public actor HealthKitRepository: HealthDataRepository {
                 )
                 continuation.resume(returning: statistics)
             }
-            
+
             self.healthStore.execute(query)
         }
     }
-    
+
     public func fetchSamples(
         for dataType: DataType,
         from startDate: Date,
@@ -218,8 +246,6 @@ private func mapStatisticsCollection(
     var results: [AHHealthStatistics] = []
     
     collection?.enumerateStatistics(from: startDate, to: endDate) { statistics, _ in
-        guard statistics.startDate > startDate else { return }
-        
         results.append(AHHealthStatistics(
             startDate: statistics.startDate,
             endDate: statistics.endDate,
@@ -231,6 +257,42 @@ private func mapStatisticsCollection(
     }
     
     return results
+}
+
+/// Scales each hour's sub-hour buckets so they add up to HealthKit's own total for that hour.
+///
+/// HealthKit merges overlapping samples from several sources by source priority, and that
+/// merged sum is right for hour and day buckets (it is what the Health app shows). For
+/// buckets shorter than the samples it over-counts: a source that writes one day-long step
+/// sample (WHOOP) is counted on top of the iPhone and Watch samples in the same minutes.
+func scaleToHourlyTotals(
+    _ statistics: [AHHealthStatistics],
+    hourly: [AHHealthStatistics],
+    anchor: Date
+) -> [AHHealthStatistics] {
+    func hour(_ date: Date) -> Int { Int((date.timeIntervalSince(anchor) / 3600).rounded(.down)) }
+
+    var fineSums: [Int: Double] = [:]
+    for s in statistics { fineSums[hour(s.startDate), default: 0] += s.sum ?? 0 }
+
+    var factors: [Int: Double] = [:]
+    for h in hourly {
+        if let total = h.sum, let fine = fineSums[hour(h.startDate)], fine > 0 {
+            factors[hour(h.startDate)] = total / fine
+        }
+    }
+
+    return statistics.map { s in
+        guard let sum = s.sum, let factor = factors[hour(s.startDate)] else { return s }
+        return AHHealthStatistics(
+            startDate: s.startDate,
+            endDate: s.endDate,
+            sum: sum * factor,
+            average: s.average,
+            min: s.min,
+            max: s.max
+        )
+    }
 }
 
 private func mapSamples(_ samples: [HKSample]?, unit: HKUnit) -> [AHHealthSample] {
