@@ -12,7 +12,9 @@
 
 ## 0.2.6 [Draft]
 
-> **No documented changes yet.** When adding a new changelog entry, follow the pattern from previous versions in this file and see [`docs/changelog/CHANGELOG_WORKFLOW.md`](docs/changelog/CHANGELOG_WORKFLOW.md). Delete this note when you add the first bullet.
+### iOS
+
+- **[feature] The SDK installs through Swift Package Manager.** Add `https://github.com/Rolla-Health-Fitness/rolla-sdk-release-ios.git` as a package dependency in Xcode and link the `RollaSDK` product. CocoaPods keeps working as before; use one of the two, not both.
 
 ---
 
